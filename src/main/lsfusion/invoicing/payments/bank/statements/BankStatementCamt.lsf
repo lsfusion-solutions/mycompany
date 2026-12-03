@@ -1,0 +1,169 @@
+MODULE BankStatementCamt;
+
+REQUIRE BankStatementImport;
+
+NAMESPACE Invoicing;
+
+// camt.053 (ISO 20022): the statements of the accounts (Stmt) with their balances (Bal) and booked entries (Ntry), an entry with the
+// details of its transactions (TxDtls). The elements are read without their namespace, which names the version: the elements read here
+// are the same in the versions
+EXTEND CLASS BankStatementFileType {
+    camt053 'camt.053'
+}
+
+GROUP camtBkToCstmrStmt EXTID 'BkToCstmrStmt';
+GROUP camtAcct EXTID 'Acct';
+GROUP camtAcctId EXTID 'Id' : camtAcct;
+GROUP camtAcctOthr EXTID 'Othr' : camtAcctId;
+GROUP camtTp EXTID 'Tp';
+GROUP camtCdOrPrtry EXTID 'CdOrPrtry' : camtTp;
+GROUP camtAmt EXTID 'Amt';
+GROUP camtDt EXTID 'Dt';
+GROUP camtBookgDt EXTID 'BookgDt';
+GROUP camtValDt EXTID 'ValDt';
+GROUP camtRefs EXTID 'Refs';
+GROUP camtRltdPties EXTID 'RltdPties';
+GROUP camtDbtr EXTID 'Dbtr' : camtRltdPties;
+GROUP camtDbtrPty EXTID 'Pty' : camtDbtr;
+GROUP camtDbtrAcct EXTID 'DbtrAcct' : camtRltdPties;
+GROUP camtDbtrAcctId EXTID 'Id' : camtDbtrAcct;
+GROUP camtDbtrAcctOthr EXTID 'Othr' : camtDbtrAcctId;
+GROUP camtCdtr EXTID 'Cdtr' : camtRltdPties;
+GROUP camtCdtrPty EXTID 'Pty' : camtCdtr;
+GROUP camtCdtrAcct EXTID 'CdtrAcct' : camtRltdPties;
+GROUP camtCdtrAcctId EXTID 'Id' : camtCdtrAcct;
+GROUP camtCdtrAcctOthr EXTID 'Othr' : camtCdtrAcctId;
+GROUP camtRmtInf EXTID 'RmtInf';
+GROUP camtStrd EXTID 'Strd' : camtRmtInf;
+GROUP camtCdtrRefInf EXTID 'CdtrRefInf' : camtStrd;
+
+// statement: the account, an IBAN or another identifier
+camtIban = DATA LOCAL STRING (INTEGER);
+camtOtherId = DATA LOCAL STRING (INTEGER);
+
+// balance: its type - OPBD opening, PRCD closing of the previous statement, CLBD closing, others -, the amount, CRDT or DBIT, the
+// date or date and time
+camtBalanceStatement = DATA LOCAL INTEGER (INTEGER);
+camtBalanceType = DATA LOCAL STRING (INTEGER);
+camtBalanceAmount = DATA LOCAL NUMERIC[14,2] (INTEGER);
+camtBalanceIndicator = DATA LOCAL STRING (INTEGER);
+camtBalanceDate = DATA LOCAL STRING (INTEGER);
+camtBalanceDateTime = DATA LOCAL STRING (INTEGER);
+
+// entry: the amount with its currency, CRDT (incoming) or DBIT (outgoing), the booking and the value dates, each a date or a date
+// and time, the reference of the bank, the additional information
+camtEntryStatement = DATA LOCAL INTEGER (INTEGER);
+camtAmount = DATA LOCAL NUMERIC[14,2] (INTEGER);
+camtCurrency = DATA LOCAL STRING (INTEGER);
+camtIndicator = DATA LOCAL STRING (INTEGER);
+camtBookingDate = DATA LOCAL STRING (INTEGER);
+camtBookingDateTime = DATA LOCAL STRING (INTEGER);
+camtValueDate = DATA LOCAL STRING (INTEGER);
+camtValueDateTime = DATA LOCAL STRING (INTEGER);
+camtEntryReference = DATA LOCAL STRING (INTEGER);
+camtEntryInfo = DATA LOCAL STRING (INTEGER);
+
+// the details of an entry come in blocks (NtryDtls), a block has transactions
+camtDetailEntry = DATA LOCAL INTEGER (INTEGER);
+
+// transaction: the reference of the payer (end to end), the debtor and the creditor - the name directly or in Pty since camt.053.001.08 -
+// with their accounts, the structured reference of the creditor
+camtTransactionDetail = DATA LOCAL INTEGER (INTEGER);
+camtEndToEndId = DATA LOCAL STRING (INTEGER);
+camtDebtorName = DATA LOCAL STRING (INTEGER);
+camtDebtorPartyName = DATA LOCAL STRING (INTEGER);
+camtDebtorIban = DATA LOCAL STRING (INTEGER);
+camtDebtorOtherId = DATA LOCAL STRING (INTEGER);
+camtCreditorName = DATA LOCAL STRING (INTEGER);
+camtCreditorPartyName = DATA LOCAL STRING (INTEGER);
+camtCreditorIban = DATA LOCAL STRING (INTEGER);
+camtCreditorOtherId = DATA LOCAL STRING (INTEGER);
+camtStructuredReference = DATA LOCAL STRING (INTEGER);
+
+// the lines of the unstructured remittance information of a transaction
+camtRemittanceTransaction = DATA LOCAL INTEGER (INTEGER);
+camtRemittance = DATA LOCAL STRING (INTEGER);
+
+FORM camt053
+    OBJECTS st = INTEGER EXTID 'Stmt' IN camtBkToCstmrStmt
+    PROPERTIES(st) IN camtAcctId camtIban EXTID 'IBAN'
+    PROPERTIES(st) IN camtAcctOthr camtOtherId EXTID 'Id'
+
+    OBJECTS b = INTEGER EXTID 'Bal'
+    PROPERTIES(b) IN camtCdOrPrtry camtBalanceType EXTID 'Cd'
+    PROPERTIES(b) IN camtAmt camtBalanceAmount EXTID 'value'
+    PROPERTIES(b) camtBalanceIndicator EXTID 'CdtDbtInd'
+    PROPERTIES(b) IN camtDt camtBalanceDate EXTID 'Dt', camtBalanceDateTime EXTID 'DtTm'
+    FILTERS camtBalanceStatement(b) = st
+
+    OBJECTS n = INTEGER EXTID 'Ntry'
+    PROPERTIES(n) IN camtAmt camtAmount EXTID 'value', camtCurrency EXTID 'Ccy' ATTR
+    PROPERTIES(n) camtIndicator EXTID 'CdtDbtInd'
+    PROPERTIES(n) IN camtBookgDt camtBookingDate EXTID 'Dt', camtBookingDateTime EXTID 'DtTm'
+    PROPERTIES(n) IN camtValDt camtValueDate EXTID 'Dt', camtValueDateTime EXTID 'DtTm'
+    PROPERTIES(n) camtEntryReference EXTID 'AcctSvcrRef', camtEntryInfo EXTID 'AddtlNtryInf'
+    FILTERS camtEntryStatement(n) = st
+
+    OBJECTS d = INTEGER EXTID 'NtryDtls'
+    FILTERS camtDetailEntry(d) = n
+
+    OBJECTS t = INTEGER EXTID 'TxDtls'
+    PROPERTIES(t) IN camtRefs camtEndToEndId EXTID 'EndToEndId'
+    PROPERTIES(t) IN camtDbtr camtDebtorName EXTID 'Nm'
+    PROPERTIES(t) IN camtDbtrPty camtDebtorPartyName EXTID 'Nm'
+    PROPERTIES(t) IN camtDbtrAcctId camtDebtorIban EXTID 'IBAN'
+    PROPERTIES(t) IN camtDbtrAcctOthr camtDebtorOtherId EXTID 'Id'
+    PROPERTIES(t) IN camtCdtr camtCreditorName EXTID 'Nm'
+    PROPERTIES(t) IN camtCdtrPty camtCreditorPartyName EXTID 'Nm'
+    PROPERTIES(t) IN camtCdtrAcctId camtCreditorIban EXTID 'IBAN'
+    PROPERTIES(t) IN camtCdtrAcctOthr camtCreditorOtherId EXTID 'Id'
+    PROPERTIES(t) IN camtCdtrRefInf camtStructuredReference EXTID 'Ref'
+    FILTERS camtTransactionDetail(t) = d
+
+    OBJECTS u = INTEGER EXTID 'Ustrd' IN camtRmtInf
+    PROPERTIES(u) camtRemittance EXTID 'value'
+    FILTERS camtRemittanceTransaction(u) = t
+;
+
+// the details of an entry are those of its transaction when it has one: an entry of several (a batch) is one operation without them
+camtTransaction (INTEGER n) = (GROUP MIN INTEGER t IF camtDetailEntry(camtTransactionDetail(t)) = n)
+    IF (GROUP SUM 1 IF camtDetailEntry(camtTransactionDetail(INTEGER t)) = n) = 1;
+
+// a date of the file: YYYY-MM-DD, a time or a time zone may follow it
+camtDate (STRING d) = toDateFormat(left(d, 10), r'YYYY-MM-DD');
+
+readFile (BankStatement s, FILE data) + WHEN type(format(s)) = BankStatementFileType.camt053 THEN {
+    // the namespace is taken off the element names in the text, which is read and written byte for byte (ISO-8859-1): the encoding
+    // stays the one the file declares
+    fileToString(data, r'ISO-8859-1');
+    stringToFile(regexpReplace(regexpReplace(resultString(), r'<(/?)[A-Za-z0-9_.-]+:', r'<\1', r'g'),
+                               r'\sxmlns=("[^"]*"|\u0027[^\u0027]*\u0027)', '', r'g'), r'ISO-8859-1', r'xml');
+    IMPORT camt053 XML FROM resultFile();
+
+    statementAccount(INTEGER st) <- OVERRIDE camtIban(st), camtOtherId(st);
+    statementOpening(INTEGER st) <- (GROUP LAST (IF camtBalanceIndicator(INTEGER b) = r'DBIT' THEN -camtBalanceAmount(b) ELSE camtBalanceAmount(b)) ORDER b
+                                        WHERE camtBalanceStatement(b) = st AND (camtBalanceType(b) = r'OPBD' OR camtBalanceType(b) = r'PRCD'));
+    statementClosing(INTEGER st) <- (GROUP LAST (IF camtBalanceIndicator(INTEGER b) = r'DBIT' THEN -camtBalanceAmount(b) ELSE camtBalanceAmount(b)) ORDER b
+                                        WHERE camtBalanceStatement(b) = st AND camtBalanceType(b) = r'CLBD');
+    statementDate(INTEGER st) <- camtDate(GROUP LAST (OVERRIDE camtBalanceDate(INTEGER b), camtBalanceDateTime(b)) ORDER b
+                                              WHERE camtBalanceStatement(b) = st AND camtBalanceType(b) = r'CLBD');
+
+    rowStatement(INTEGER n) <- camtEntryStatement(n);
+    // the date is the booking one, else the value one
+    rowDate(INTEGER n) <- camtDate(OVERRIDE camtBookingDate(n), camtBookingDateTime(n), camtValueDate(n), camtValueDateTime(n));
+    rowAmount(INTEGER n) <- IF camtIndicator(n) = r'DBIT' THEN -camtAmount(n) ELSE camtAmount(n);
+    rowCurrency(INTEGER n) <- camtCurrency(n);
+    // the counterparty is the debtor of an incoming entry and the creditor of an outgoing one
+    rowCounterparty(INTEGER n) <- ISTRING[200](IF camtIndicator(n) = r'DBIT'
+        THEN (OVERRIDE camtCreditorName(camtTransaction(n)), camtCreditorPartyName(camtTransaction(n)))
+        ELSE (OVERRIDE camtDebtorName(camtTransaction(n)), camtDebtorPartyName(camtTransaction(n))));
+    rowAccount(INTEGER n) <- STRING[50](IF camtIndicator(n) = r'DBIT'
+        THEN (OVERRIDE camtCreditorIban(camtTransaction(n)), camtCreditorOtherId(camtTransaction(n)))
+        ELSE (OVERRIDE camtDebtorIban(camtTransaction(n)), camtDebtorOtherId(camtTransaction(n))));
+    // the note is the unstructured remittance information, else the structured reference, else the additional information of the entry
+    rowNote(INTEGER n) <- ISTRING[200](OVERRIDE (GROUP CONCAT camtRemittance(INTEGER u), ' ' ORDER u WHERE camtRemittanceTransaction(u) = camtTransaction(n)),
+                                                camtStructuredReference(camtTransaction(n)), camtEntryInfo(n));
+    // the reference is the one of the payer, else the one of the bank
+    rowReference(INTEGER n) <- ISTRING[50](OVERRIDE (camtEndToEndId(camtTransaction(n)) IF NOT camtEndToEndId(camtTransaction(n)) = r'NOTPROVIDED'),
+                                                   camtEntryReference(n));
+}

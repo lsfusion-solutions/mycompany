@@ -1,0 +1,93 @@
+MODULE BankStatementPost;
+
+REQUIRE BankStatementPayment, IncomingPaymentLedger, OutgoingPaymentLedger, IncomingPaymentCurrency, OutgoingPaymentCurrency;
+
+NAMESPACE Invoicing;
+
+// the type of the payment of a line, incoming for a positive amount and outgoing for a negative one: the first bank type that is not
+// an internal payment, unless chosen otherwise
+incomingPaymentType = DATA IncomingPaymentType (BankStatementLine);
+outgoingPaymentType = DATA OutgoingPaymentType (BankStatementLine);
+
+WHEN LOCAL SET(amount(BankStatementLine l) > 0) AND NOT CHANGED(incomingPaymentType(l)) DO
+    incomingPaymentType(l) <- GROUP LAST IncomingPaymentType t ORDER DESC t WHERE bank(t) AND NOT interpay(t);
+WHEN LOCAL SET(amount(BankStatementLine l) < 0) AND NOT CHANGED(outgoingPaymentType(l)) DO
+    outgoingPaymentType(l) <- GROUP LAST OutgoingPaymentType t ORDER DESC t WHERE bank(t) AND NOT interpay(t);
+
+namePaymentType 'Payment type' (BankStatementLine l) = IF amount(l) < 0 THEN name(outgoingPaymentType(l)) ELSE name(incomingPaymentType(l));
+
+// a payment is created only with its type
+CONSTRAINT (amount(BankStatementLine l) > 0 AND NOT incomingPaymentType(l)) OR (amount(l) < 0 AND NOT outgoingPaymentType(l))
+    MESSAGE 'Payment type is not specified';
+
+// the payments of the lines: incoming for the positive amounts, outgoing for the negative ones, with the note and the reference of the
+// line - a payment itself pays the debts of its partner whose numbers its reference contains
+post 'Post' (BankStatement s) {
+    APPLY;
+    IF canceled() THEN RETURN;
+
+    NEWSESSION {
+        FOR bankStatement(BankStatementLine l) = s AND amount(l) > 0 ORDER l NEW p = IncomingPayment DO {
+            type(p) <- incomingPaymentType(l);
+            company(p) <- company(s);
+            companyAccount(p) <- account(s);
+            partner(p) <- partner(l);
+            dateTime(p) <- DATETIME(date(l));
+            amount(p) <- amount(l);
+            currency(p) <- currency(s);
+            note(p) <- note(l);
+            reference(p) <- reference(l);
+            done(p) <- TRUE;
+            payment(l) <- p;
+        }
+        FOR bankStatement(BankStatementLine l) = s AND amount(l) < 0 ORDER l NEW p = OutgoingPayment DO {
+            type(p) <- outgoingPaymentType(l);
+            company(p) <- company(s);
+            companyAccount(p) <- account(s);
+            partner(p) <- partner(l);
+            dateTime(p) <- DATETIME(date(l));
+            amount(p) <- -amount(l);
+            currency(p) <- currency(s);
+            note(p) <- note(l);
+            reference(p) <- reference(l);
+            done(p) <- TRUE;
+            payment(l) <- p;
+        }
+        // the defaults of the new payments come first: the account of the partner is then the one the money came from or went to,
+        // none when the partner does not have it, rather than the default account of the partner
+        executeLocalEvents();
+        partnerAccount(IncomingPayment p) <- counterpartyBankAccount(bankStatementLine(p)) WHERE bankStatement(bankStatementLine(p)) = s;
+        partnerAccount(OutgoingPayment p) <- counterpartyBankAccount(bankStatementLine(p)) WHERE bankStatement(bankStatementLine(p)) = s;
+        posted(s) <- TRUE;
+        APPLY;
+    }
+}
+
+// the payments created are deleted, the lines go back to the ready state
+unpost 'Unpost' (BankStatement s) {
+    ASK 'All payments of the statement will be deleted. Continue ?' DO {
+        APPLY;
+        IF canceled() THEN RETURN;
+
+        NEWSESSION {
+            DELETE Payment p WHERE bankStatement(bankStatementLine(p)) = s;
+            posted(s) <- NULL;
+            APPLY;
+        }
+    }
+}
+
+EXTEND FORM bankStatement
+    PROPERTIES(l) READONLYIF posted(s) BEFORE numberPayment(l) namePaymentType
+    PROPERTIES(s) post SHOWIF NOT posted(s), unpost SHOWIF posted(s)
+;
+
+DESIGN bankStatement {
+    PROPERTY(namePaymentType(l)) { notNull = TRUE; }
+    primaryActions {
+        MOVE PROPERTY(post(s)) { valueClass = r'btn-primary'; }
+    }
+    secondaryActions {
+        MOVE PROPERTY(unpost(s)) { valueClass = r'btn-danger'; }
+    }
+}

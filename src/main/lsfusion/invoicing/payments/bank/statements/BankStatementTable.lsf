@@ -1,0 +1,87 @@
+MODULE BankStatementTable;
+
+REQUIRE BankStatementImport;
+
+NAMESPACE Invoicing;
+
+// a table, CSV or Excel, with the fields of an operation in columns: the format gives their positions (1-based), the platform reads the
+// dates and the amounts itself
+EXTEND CLASS BankStatementFileType {
+    csv 'CSV',
+    excel 'Excel'
+}
+text(BankStatementFileType t) += WHEN t = BankStatementFileType.csv THEN TRUE;
+
+// a new format is CSV unless another type is chosen
+type(BankStatementFormat f) <- BankStatementFileType.csv WHEN SET(f IS BankStatementFormat);
+
+tabular (BankStatementFormat f) = type(f) = BankStatementFileType.csv OR type(f) = BankStatementFileType.excel;
+
+separator 'Separator' = DATA STRING[1] (BankStatementFormat) CHARWIDTH 3;
+separator(BankStatementFormat f) <- r';' WHEN SET(f IS BankStatementFormat);
+
+// columns: either the signed amount or the debit (outgoing) and credit (incoming) columns
+date 'Date' = DATA INTEGER (BankStatementFormat) CHARWIDTH 3;
+amount '{Amount}' = DATA INTEGER (BankStatementFormat) CHARWIDTH 3;
+debit 'Debit' = DATA INTEGER (BankStatementFormat) CHARWIDTH 3;
+credit 'Credit' = DATA INTEGER (BankStatementFormat) CHARWIDTH 3;
+currency 'Currency' = DATA INTEGER (BankStatementFormat) CHARWIDTH 3;
+counterparty 'Counterparty' = DATA INTEGER (BankStatementFormat) CHARWIDTH 3;
+account 'Counterparty account' = DATA INTEGER (BankStatementFormat) CHARWIDTH 3;
+note 'Note' = DATA INTEGER (BankStatementFormat) CHARWIDTH 3;
+reference 'Reference' = DATA INTEGER (BankStatementFormat) CHARWIDTH 3;
+
+CONSTRAINT tabular(BankStatementFormat f) AND NOT date(f)
+    MESSAGE 'The date column is not specified';
+
+EXTEND FORM bankStatementFormat
+    PROPERTIES(f) separator SHOWIF type(f) = BankStatementFileType.csv,
+                  date, amount, debit, credit, currency,
+                  counterparty, account, note, reference
+;
+
+DESIGN bankStatementFormat {
+    file {
+        MOVE PROPERTY(separator(f)) BEFORE PROPERTY(charset(f));
+    }
+    OBJECTS {
+        NEW columns {
+            caption = 'Columns';
+            horizontal = TRUE;
+            showIf = tabular(f);
+            MOVE PROPERTY(date(f)) { notNull = TRUE; }
+            MOVE PROPERTY(amount(f));
+            MOVE PROPERTY(debit(f));
+            MOVE PROPERTY(credit(f));
+            MOVE PROPERTY(currency(f));
+            MOVE PROPERTY(counterparty(f));
+            MOVE PROPERTY(account(f));
+            MOVE PROPERTY(note(f));
+            MOVE PROPERTY(reference(f));
+        }
+    }
+}
+
+// the name a file without a header gives its column: A, ..., Z, AA, ..., ZZ
+columnId (INTEGER n) = FORMULA STRING[2] PG 'CASE WHEN $1 > 26 THEN chr(64 + ($1 - 1) / 26) || chr(65 + ($1 - 1) % 26) ELSE chr(64 + $1) END';
+
+// the columns are known only when the file is read, so the import of the columns of the format is generated and evaluated, with the
+// file, the separator and the charset passed as values; Excel is read from the first sheet. A table is the statement of the account
+// it is read for
+readFile (BankStatement s, FILE data) + WHEN tabular(format(s)) THEN {
+    EVAL ACTION (IF type(format(s)) = BankStatementFileType.excel THEN r'IMPORT XLS NOHEADER SHEET 1 FROM $1 TO '
+                                                                  ELSE r'IMPORT CSV $2 NOHEADER CHARSET $3 FROM $1 TO ') +
+        (CONCAT r', ',
+            r'Invoicing.rowDate = ' + columnId(date(format(s))),
+            r'Invoicing.rowAmount = ' + columnId(amount(format(s))),
+            r'Invoicing.rowDebit = ' + columnId(debit(format(s))),
+            r'Invoicing.rowCredit = ' + columnId(credit(format(s))),
+            r'Invoicing.rowCurrency = ' + columnId(currency(format(s))),
+            r'Invoicing.rowCounterparty = ' + columnId(counterparty(format(s))),
+            r'Invoicing.rowAccount = ' + columnId(account(format(s))),
+            r'Invoicing.rowNote = ' + columnId(note(format(s))),
+            r'Invoicing.rowReference = ' + columnId(reference(format(s)))) + r';'
+        PARAMS data, separator(format(s)), charset(format(s));
+    statementAccount(0) <- number(account(s));
+    rowStatement(INTEGER i) <- 0 WHERE rowDate(i);
+}

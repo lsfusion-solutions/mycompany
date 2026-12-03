@@ -1,0 +1,57 @@
+MODULE BankStatementMatch;
+
+REQUIRE BankStatement, LegalEntity;
+
+NAMESPACE Invoicing;
+
+// the partner of the lines without one: an active partner holding the counterparty account, else the active partner with the longest
+// name, at least 7 characters long, written in the counterparty name; the company itself (its own transfers) is no partner
+recognize 'Recognize' (BankStatement s) {
+    partner(BankStatementLine l) <- (OVERRIDE
+            (GROUP LAST Partner p ORDER p WHERE bankAccount(p, accountKey(counterpartyAccount(l))) AND active(p) AND NOT p = company(s)),
+            (GROUP LAST Partner p ORDER length(name(p)), p WHERE active(p) AND NOT p = company(s) AND length(name(p)) >= 7
+                                                                 AND strpos(upper(counterparty(l)), upper(name(p))) > 0))
+        WHERE bankStatement(l) = s AND NOT partner(l);
+}
+
+// a legal entity named as the counterparty, with the account of the line, saved in a session of its own: its form opens as a tab, the
+// statement waits for it and then finds the partner by the account or by the name
+createPartner (ISTRING[92] partnerName, STRING[30] accountNumber) {
+    NEWSESSION NEW p = LegalEntity {
+        name(p) <- partnerName;
+        IF accountNumber THEN NEW b = BankAccount {
+            holder(b) <- p;
+            number(b) <- accountNumber;
+        }
+        SHOW partner OBJECTS p = p WINDOW WAIT;
+    }
+}
+
+newPartner 'Create partner' (BankStatementLine l) {
+    createPartner(ISTRING[92](counterparty(l)), STRING[30](accountNumber(l)) IF NOT length(accountNumber(l)) > 30);
+    recognize(bankStatement(l));
+} IMAGE 'add.png';
+
+// manual editing: the account of the partner of the line, which may be chosen in the form and not saved yet
+newAccount 'Create account' (BankStatementLine l) {
+    NESTEDSESSION {
+        NEW b = BankAccount {
+            holder(b) <- partner(l);
+            number(b) <- STRING[30](accountNumber(l));
+            DIALOG account OBJECTS a = b WINDOW DO {}
+        }
+    }
+} IMAGE 'add.png';
+
+EXTEND FORM bankStatement
+    PROPERTIES(l) AFTER namePartner(l) newPartner TOOLBAR DISABLEIF posted(s) OR partner(l) OR NOT counterparty(l)
+    PROPERTIES(l) AFTER newPartner(l) newAccount TOOLBAR DISABLEIF posted(s) OR NOT partner(l) OR NOT counterpartyAccount(l)
+                                                                   OR counterpartyBankAccount(l) OR length(accountNumber(l)) > 30
+    PROPERTIES(s) recognize SHOWIF NOT posted(s)
+;
+
+DESIGN bankStatement {
+    secondaryActions {
+        MOVE PROPERTY(recognize(s)) { valueClass = r'btn-secondary'; }
+    }
+}

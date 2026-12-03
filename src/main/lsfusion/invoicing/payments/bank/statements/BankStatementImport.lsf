@@ -1,0 +1,127 @@
+MODULE BankStatementImport;
+
+REQUIRE BankStatementMatch;
+
+NAMESPACE Invoicing;
+
+// the operations of a file, read into their classes by the reader of the file type - a value it cannot read stays empty; declared for
+// the module, as the readers write them
+rowDate = DATA LOCAL DATE (INTEGER);
+rowAmount = DATA LOCAL NUMERIC[14,2] (INTEGER);
+rowDebit = DATA LOCAL NUMERIC[14,2] (INTEGER);
+rowCredit = DATA LOCAL NUMERIC[14,2] (INTEGER);
+rowCurrency = DATA LOCAL STRING (INTEGER);
+rowCounterparty = DATA LOCAL ISTRING[200] (INTEGER);
+rowAccount = DATA LOCAL STRING[50] (INTEGER);
+rowNote = DATA LOCAL ISTRING[200] (INTEGER);
+rowReference = DATA LOCAL ISTRING[50] (INTEGER);
+
+// a file is statements, each with its account and its operations: a file of a standard has them for several days or accounts, with
+// the balances (signed) and the date of the closing one; a table is one statement
+statementAccount = DATA LOCAL STRING (INTEGER);
+statementOpening = DATA LOCAL NUMERIC[14,2] (INTEGER);
+statementClosing = DATA LOCAL NUMERIC[14,2] (INTEGER);
+statementDate = DATA LOCAL DATE (INTEGER);
+rowStatement = DATA LOCAL INTEGER (INTEGER);
+
+// the statements of a file that are of the account of the statement
+sameAccount (BankStatement s, STRING n) = accountKey(n) = accountKey(number(account(s)));
+
+// reads a file into the operations and the statements; the module of a file type reads the files of the formats of its type
+readFile ABSTRACT CASE (BankStatement, FILE);
+
+importDone = DATA LOCAL BOOLEAN ();
+
+importLines (BankStatement s, FILE data) {
+    importDone() <- NULL;
+    // the values live as long as the session: a field the reader does not fill keeps nothing of an earlier import
+    rowDate(INTEGER i) <- NULL;
+    rowAmount(INTEGER i) <- NULL;
+    rowDebit(INTEGER i) <- NULL;
+    rowCredit(INTEGER i) <- NULL;
+    rowCurrency(INTEGER i) <- NULL;
+    rowCounterparty(INTEGER i) <- NULL;
+    rowAccount(INTEGER i) <- NULL;
+    rowNote(INTEGER i) <- NULL;
+    rowReference(INTEGER i) <- NULL;
+    rowStatement(INTEGER i) <- NULL;
+    statementAccount(INTEGER i) <- NULL;
+    statementOpening(INTEGER i) <- NULL;
+    statementClosing(INTEGER i) <- NULL;
+    statementDate(INTEGER i) <- NULL;
+
+    // a file of another type, e.g. MT940 for camt.053, cannot be read
+    TRY {
+        readFile(s, data);
+    } CATCH {
+        MESSAGE (CONCAT ': ', 'The file cannot be read as' + ' ' + nameType(format(s)), messageCaughtException());
+        RETURN;
+    }
+
+    // of the statements of a file only those of the account of the statement are taken, their days are merged; an operation of
+    // another statement, or of none, is dropped
+    IF NOT (GROUP SUM 1 IF sameAccount(s, statementAccount(INTEGER st))) THEN {
+        MESSAGE 'The file has no statement of the account' + ' ' + number(account(s)) + '... Import canceled';
+        RETURN;
+    }
+    rowDate(INTEGER i) <- NULL WHERE rowDate(i) AND NOT sameAccount(s, statementAccount(rowStatement(i)));
+
+    // the amount is the signed one, or the credit less the debit, whatever sign the bank writes in those; a zero is no amount.
+    // The operations are the rows with a date and an amount
+    rowAmount(INTEGER i) <- rowAmount(i) (+) abs(rowCredit(i)) (-) abs(rowDebit(i)) WHERE rowDate(i);
+
+    // the operations are in the currency of the account; an empty currency means that currency
+    FOR rowDate(INTEGER i) AND rowAmount(i) AND rowCurrency(i) AND NOT upper(trim(rowCurrency(i))) = id(currency(s)) ORDER i DO {
+        MESSAGE 'The currency differs from the account currency in row' + ' ' + (i + 1) + '... Import canceled';
+        RETURN;
+    }
+
+    FOR rowDate(INTEGER i) AND rowAmount(i) ORDER i NEW l = BankStatementLine DO {
+        bankStatement(l) <- s;
+        date(l) <- rowDate(i);
+        amount(l) <- rowAmount(i);
+        counterparty(l) <- rowCounterparty(i);
+        counterpartyAccount(l) <- rowAccount(i);
+        note(l) <- rowNote(i);
+        reference(l) <- rowReference(i);
+    }
+
+    // the balances of a file: the opening one of its earliest statement of the account, the closing one of the latest, whatever the
+    // order of the days in the file; the date is that of the latest closing balance, else of the last operation
+    openingBalance(s) <- OVERRIDE (GROUP LAST statementOpening(INTEGER st) ORDER DESC statementDate(st), st
+                                       WHERE sameAccount(s, statementAccount(st)) AND statementOpening(st)), openingBalance(s);
+    closingBalance(s) <- OVERRIDE (GROUP LAST statementClosing(INTEGER st) ORDER statementDate(st), st
+                                       WHERE sameAccount(s, statementAccount(st)) AND statementClosing(st)), closingBalance(s);
+    date(s) <- OVERRIDE (GROUP MAX statementDate(INTEGER st) IF sameAccount(s, statementAccount(st))),
+                        (GROUP MAX rowDate(INTEGER i) IF rowAmount(i)), date(s);
+
+    recognize(s);
+    importDone() <- TRUE;
+
+    MESSAGE (CONCAT ', ', 'Import completed' + ': ' + (OVERRIDE (GROUP SUM 1 IF rowDate(INTEGER i) AND rowAmount(i)), 0) + ' ' + 'lines',
+                        (GROUP SUM 1 IF rowDate(INTEGER i) AND NOT rowAmount(i)) + ' ' + 'rows without an amount skipped');
+}
+
+importFile 'Import' (BankStatement s) {
+    IF NOT (format(s) AND account(s)) THEN {
+        MESSAGE 'Select the format and the account first';
+        RETURN;
+    }
+    INPUT f = NAMEDFILE DO {
+        importLines(s, FILE(f));
+        IF importDone() THEN {
+            file(s) <- FILE(f);
+            fileName(s) <- STRING[200](CONCAT r'.', name(f), extension(f));
+        }
+    }
+}
+
+EXTEND FORM bankStatement
+    PROPERTIES(s) importFile SHOWIF NOT posted(s)
+;
+
+DESIGN bankStatement {
+    file {
+        MOVE PROPERTY(importFile(s));
+    }
+}

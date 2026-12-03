@@ -1,0 +1,28 @@
+MODULE BankStatementPayment;
+
+REQUIRE BankStatement, Payment, OutgoingPayment;
+
+NAMESPACE Invoicing;
+
+// the payment a line is posted as, and the line of a payment
+payment = DATA Payment (BankStatementLine) INDEXED;
+numberPayment 'Payment' (BankStatementLine l) = number(payment(l));
+
+bankStatementLine (Payment p) = GROUP AGGR BankStatementLine l BY payment(l);
+
+// the payments are deleted by unposting the statement, the lines they were created from stay
+CONSTRAINT DROPPED(BankStatementLine l IS BankStatementLine) AND PREV(payment(l))
+    MESSAGE 'You cannot delete the line from which the payment was created';
+
+EXTEND FORM bankStatement
+    PROPERTIES(l) numberPayment ON CHANGE { edit(payment(l)); }
+;
+
+// the statements are listed next to the payments
+NAVIGATOR {
+    invoicing {
+        operations {
+            bankStatements AFTER outgoingPayments;
+        }
+    }
+}

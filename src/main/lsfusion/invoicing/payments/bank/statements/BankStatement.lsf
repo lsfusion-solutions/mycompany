@@ -1,0 +1,179 @@
+MODULE BankStatement;
+
+REQUIRE BankStatementFormat, Doc, Utils;
+
+NAMESPACE Invoicing;
+
+CLASS BankStatement 'Bank statement';
+TABLE bankStatement (BankStatement);
+
+number 'Number' = DATA STRING[50] (BankStatement) IN id CHARWIDTH 10;
+
+date 'Date' = DATA DATE (BankStatement) NONULL IN id;
+date(BankStatement s) <- currentDate() WHEN SET(s IS BankStatement);
+
+account = DATA BankAccount (BankStatement) NONULL;
+nameAccount 'Company account' (BankStatement s) = name(account(s)) IN id;
+
+CONSTRAINT account(BankStatement s) AND NOT holder(account(s)) IS Company
+    CHECKED BY account[BankStatement]
+    MESSAGE 'The statement account must belong to a company';
+
+company (BankStatement s) = holder(account(s)) AS Company;
+nameCompany 'Company' (BankStatement s) = name(company(s));
+
+currency (BankStatement s) = currency(account(s));
+nameCurrency 'Currency' (BankStatement s) = name(currency(s));
+
+format = DATA BankStatementFormat (BankStatement);
+nameFormat 'Format' (BankStatement s) = name(format(s));
+
+// the format of the account, when it has one, unless a format is chosen at the same time
+WHEN LOCAL CHANGED(account(BankStatement s)) AND format(account(s)) AND NOT CHANGED(format(s)) DO format(s) <- format(account(s));
+
+file 'File' = DATA FILE (BankStatement);
+fileName 'File' = DATA STRING[200] (BankStatement);
+
+openingBalance 'Opening balance' = DATA NUMERIC[14,2] (BankStatement);
+closingBalance 'Closing balance' = DATA NUMERIC[14,2] (BankStatement);
+
+note 'Note' = DATA ISTRING[200] (BankStatement) CHARWIDTH 25;
+
+// the lines are turned into payments: the statement is read-only until it is unposted
+posted 'Posted' = DATA BOOLEAN (BankStatement);
+
+// lines
+CLASS BankStatementLine 'Bank statement line';
+TABLE bankStatementLine (BankStatementLine);
+
+bankStatement 'Bank statement' = DATA BankStatement (BankStatementLine) NONULL DELETE;
+
+index '№' = PARTITION SUM 1 ORDER BankStatementLine l BY bankStatement(l) IN id MATERIALIZED CHARWIDTH 3;
+
+date 'Date' = DATA DATE (BankStatementLine) NONULL;
+
+// signed: an incoming operation is positive, an outgoing one is negative
+amount '{Amount}' = DATA NUMERIC[14,2] (BankStatementLine) NONULL;
+
+counterparty 'Counterparty' = DATA ISTRING[200] (BankStatementLine) CHARWIDTH 25;
+counterpartyAccount 'Counterparty account' = DATA STRING[50] (BankStatementLine) CHARWIDTH 20;
+
+// what the payment of the line gets as its note and its reference
+note 'Note' = DATA ISTRING[200] (BankStatementLine) CHARWIDTH 25;
+reference 'Reference' = DATA ISTRING[50] (BankStatementLine) CHARWIDTH 15;
+
+// account numbers are compared by their letters and digits in upper case, an IBAN (a country code, two check digits and 11 to 30
+// more characters) without its country code: a bank writes PL61 1090 1014..., a partner 61109010140...
+accountKey (STRING n) = regexpReplace(upper(regexpReplace(n, r'[^0-9A-Za-z]', '', r'g')), r'^[A-Z]{2}([0-9]{2}[0-9A-Z]{11,30})$', r'\1', '');
+bankAccount (Partner p, STRING key) = GROUP LAST BankAccount b ORDER b WHERE holder(b) = p AND accountKey(number(b)) = key;
+
+// the number an account of the counterparty is created with: upper case, no spaces
+accountNumber (BankStatementLine l) = STRING[34](upper(replace(counterpartyAccount(l), ' ', '')));
+
+// resolution
+partner = DATA Partner (BankStatementLine);
+namePartner 'Partner' (BankStatementLine l) = name(partner(l));
+
+// the account of the partner the money came from or went to
+counterpartyBankAccount (BankStatementLine l) = bankAccount(partner(l), accountKey(counterpartyAccount(l)));
+
+// totals
+amount 'Turnover' (BankStatement s) = GROUP SUM amount(BankStatementLine l) BY bankStatement(l);
+difference 'Difference' (BankStatement s) = (closingBalance(s) (-) openingBalance(s) (-) amount(s)) IF openingBalance(s) AND closingBalance(s);
+
+// forms
+FORM bankStatement 'Bank statement'
+    OBJECTS s = BankStatement PANEL
+    PROPERTIES(s) READONLYIF posted(s) number, date, nameFormat, openingBalance, closingBalance, note
+    PROPERTIES(s) READONLY nameCompany, nameCurrency, fileName, file, amount,
+                           difference BACKGROUND RGB(255,212,212) IF difference(s)
+
+    OBJECTS l = BankStatementLine
+    PROPERTIES(l) READONLY index
+    PROPERTIES(l) READONLYIF posted(s) date, amount, counterparty, counterpartyAccount, note, reference
+    PROPERTIES(l) READONLYIF posted(s) namePartner
+    PROPERTIES(l) READONLYIF posted(s) NEW, DELETE
+    ORDERS index(l)
+    FILTERS bankStatement(l) = s
+
+    EDIT BankStatement OBJECT s
+;
+
+DESIGN bankStatement {
+    caption = badged('Bank statement', (CONCAT ' ', number(s), '(' + date(s) + ')'));
+    OBJECTS {
+        NEW header {
+            horizontal = TRUE;
+            alignment = STRETCH;
+            NEW headerLeft {
+                caption = 'Parameters';
+                NEW params {
+                    horizontal = TRUE;
+                    MOVE PROPERTY(number(s));
+                    MOVE PROPERTY(date(s));
+                    MOVE PROPERTY(nameCompany(s));
+                    MOVE PROPERTY(nameCurrency(s));
+                }
+                NEW file {
+                    horizontal = TRUE;
+                    MOVE PROPERTY(nameFormat(s));
+                    MOVE PROPERTY(fileName(s));
+                    MOVE PROPERTY(file(s)) { caption = ''; }
+                }
+            }
+            NEW headerRight {
+                caption = 'Balance';
+                MOVE PROPERTY(openingBalance(s));
+                MOVE PROPERTY(closingBalance(s));
+                MOVE PROPERTY(amount(s));
+                MOVE PROPERTY(difference(s));
+            }
+        }
+        NEW details {
+            fill = 1;
+            tabbed = TRUE;
+            NEW lines {
+                caption = 'Lines';
+                MOVE BOX(l) { caption = ''; }
+            }
+            NEW otherInformation {
+                caption = 'Other information';
+                MOVE PROPERTY(note(s));
+            }
+        }
+    }
+}
+
+FORM bankStatements 'Bank statements'
+    OBJECTS s = BankStatement
+    PROPERTIES(s) READONLY number, date, nameAccount, nameCompany, nameCurrency,
+                           openingBalance, closingBalance, amount, fileName, note, posted
+    PROPERTIES(s) NEWSESSION NEW, EDIT, DELETE DISABLEIF posted(s)
+    ORDERS date(s) DESC
+
+    LIST BankStatement OBJECT s
+;
+
+@defineDocLinesCount(bankStatement, s);
+@defineFormStatusContainer(bankStatement);
+
+// the lines are in the currency of the account they are imported or entered for: the account of a statement keeps the lines it has
+EXTEND FORM bankStatement
+    PROPERTIES(s) READONLYIF posted(s) OR (countBankStatementLine(s) AND account(s)) nameAccount
+    PROPERTIES(s) READONLY posted
+;
+
+DESIGN bankStatement {
+    params {
+        MOVE PROPERTY(nameAccount(s)) AFTER PROPERTY(date(s)) { notNull = TRUE; }
+        MOVE PROPERTY(posted(s));
+    }
+}
+
+NAVIGATOR {
+    invoicing {
+        operations {
+            NEW bankStatements;
+        }
+    }
+}

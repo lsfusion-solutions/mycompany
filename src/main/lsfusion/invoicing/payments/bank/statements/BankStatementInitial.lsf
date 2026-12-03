@@ -1,0 +1,42 @@
+MODULE BankStatementInitial;
+
+REQUIRE BankStatementTable, BankStatementCamt, BankStatementMt940, DefaultData;
+
+NAMESPACE Invoicing;
+
+loadDefaultData () + {
+    NEW f = BankStatementFormat {
+        name(f) <- 'Generic CSV';
+        date(f) <- 1;
+        amount(f) <- 2;
+        currency(f) <- 3;
+        counterparty(f) <- 4;
+        account(f) <- 5;
+        reference(f) <- 6;
+        note(f) <- 7;
+    }
+    NEW f = BankStatementFormat {
+        name(f) <- 'Generic Excel';
+        type(f) <- BankStatementFileType.excel;
+        date(f) <- 1;
+        amount(f) <- 2;
+        currency(f) <- 3;
+        counterparty(f) <- 4;
+        account(f) <- 5;
+        reference(f) <- 6;
+        note(f) <- 7;
+    }
+    NEW f = BankStatementFormat {
+        name(f) <- 'camt.053';
+        type(f) <- BankStatementFileType.camt053;
+    }
+    NEW f = BankStatementFormat {
+        name(f) <- 'MT940 (PL)';
+        type(f) <- BankStatementFileType.mt940;
+        charset(f) <- r'Cp1250';
+        subfieldSeparator(f) <- r'~';
+        counterpartySubfields(f) <- r'32,33';
+        accountSubfields(f) <- r'38';
+        noteSubfields(f) <- r'20,21,22,23,24,25';
+    }
+}

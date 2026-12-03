@@ -1,0 +1,77 @@
+MODULE BankStatementFormat;
+
+REQUIRE InvoicingSettings, BankAccount, Company;
+
+NAMESPACE Invoicing;
+
+// what a bank exports the operations of an account to; a type, its settings in the format and its reader are added by its module
+CLASS BankStatementFileType 'File type';
+name '{Name}' (BankStatementFileType t) = caption(t) IF t IS BankStatementFileType CHARWIDTH 15;
+
+// a text file has an encoding
+text = ABSTRACT CASE BOOLEAN (BankStatementFileType);
+
+// how a bank exports its operations: the type of the file and the settings of the type
+CLASS BankStatementFormat 'Bank statement format';
+TABLE bankStatementFormat (BankStatementFormat);
+
+name '{Name}' = DATA ISTRING[100] (BankStatementFormat) NONULL IN id CHARWIDTH 20;
+
+type = DATA BankStatementFileType (BankStatementFormat) NONULL;
+nameType 'File type' (BankStatementFormat f) = name(type(f));
+
+charset 'Charset' = DATA STRING[20] (BankStatementFormat) CHARWIDTH 10;
+charset(BankStatementFormat f) <- r'UTF-8' WHEN SET(f IS BankStatementFormat);
+
+FORM bankStatementFormat 'Bank statement format'
+    OBJECTS f = BankStatementFormat PANEL
+    PROPERTIES(f) name, nameType, charset SHOWIF text(type(f))
+
+    EDIT BankStatementFormat OBJECT f
+;
+
+DESIGN bankStatementFormat {
+    OBJECTS {
+        NEW file {
+            caption = 'File';
+            horizontal = TRUE;
+            MOVE PROPERTY(name(f)) { notNull = TRUE; }
+            MOVE PROPERTY(nameType(f)) { notNull = TRUE; }
+            MOVE PROPERTY(charset(f));
+        }
+    }
+}
+
+FORM bankStatementFormats 'Bank statement formats'
+    OBJECTS f = BankStatementFormat
+    PROPERTIES(f) READONLY name, nameType
+    PROPERTIES(f) NEWSESSION NEW, EDIT, DELETE
+
+    LIST BankStatementFormat OBJECT f
+;
+
+NAVIGATOR {
+    invoicing {
+        Invoicing.settings {
+            NEW bankStatementFormats;
+        }
+    }
+}
+
+// the format the statements of a company account come in
+format 'Bank statement format' = DATA BankStatementFormat (BankAccount);
+nameFormat 'Bank statement format' (BankAccount a) = name(format(a));
+
+EXTEND FORM account
+    PROPERTIES(a) nameFormat SHOWIF holder(a) IS Company
+;
+
+DESIGN account {
+    OBJECTS {
+        NEW statements AFTER bank {
+            caption = 'Bank statements';
+            horizontal = TRUE;
+            MOVE PROPERTY(nameFormat(a));
+        }
+    }
+}

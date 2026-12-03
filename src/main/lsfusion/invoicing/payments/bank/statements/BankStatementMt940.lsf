@@ -1,0 +1,104 @@
+MODULE BankStatementMt940;
+
+REQUIRE BankStatementImport;
+
+NAMESPACE Invoicing;
+
+// MT940 (SWIFT): a text file of the statements of accounts, each a sequence of tagged fields
+EXTEND CLASS BankStatementFileType {
+    mt940 'MT940'
+}
+text(BankStatementFileType t) += WHEN t = BankStatementFileType.mt940 THEN TRUE;
+
+// the details of an operation (field :86:) are subfields - a separator, a code of two digits, a value - with codes of the bank,
+// so the format says which of them hold the counterparty, its account and the note: e.g. ~ 32,33 38 20,21,22,23,24,25 in Poland,
+// ? 32,33 31 20,21,22,23,24,25,26,27,28,29 in Germany
+subfieldSeparator 'Subfield separator' = DATA STRING[1] (BankStatementFormat) CHARWIDTH 3;
+counterpartySubfields 'Counterparty' = DATA STRING[50] (BankStatementFormat) CHARWIDTH 10;
+accountSubfields 'Counterparty account' = DATA STRING[50] (BankStatementFormat) CHARWIDTH 10;
+noteSubfields 'Note' = DATA STRING[50] (BankStatementFormat) CHARWIDTH 15;
+
+EXTEND FORM bankStatementFormat
+    PROPERTIES(f) subfieldSeparator, counterpartySubfields, accountSubfields, noteSubfields
+;
+
+DESIGN bankStatementFormat {
+    OBJECTS {
+        NEW details {
+            caption = 'Operation details (:86:)';
+            horizontal = TRUE;
+            showIf = type(f) = BankStatementFileType.mt940;
+            MOVE PROPERTY(subfieldSeparator(f));
+            MOVE PROPERTY(counterpartySubfields(f));
+            MOVE PROPERTY(accountSubfields(f));
+            MOVE PROPERTY(noteSubfields(f));
+        }
+    }
+}
+
+// the values of the subfields of the details with the codes listed, in their order; the details begin with the code of the operation
+mt940Subfields (TEXT details, STRING separator, STRING codes) = GROUP CONCAT substrFrom(getWord(details, separator, INTEGER k), 3), '' ORDER k
+    WHERE iterate(k, 2, wordCount(details, separator)) AND isWordInCSV(left(getWord(details, separator, k), 2), replace(codes, ' ', ''));
+
+// a balance (:60F:, :62F:): C or D, the date YYMMDD, the currency, the amount with a comma
+mt940Balance (TEXT b) = (IF startsWith(b, r'D') THEN -1 ELSE 1) * NUMERIC[14,2](replace(substring(b, r'^[CD][0-9]{6}[A-Z]{3}([0-9]+,[0-9]*)'), r',', r'.'));
+
+// an operation (:61:): the value date YYMMDD, the entry date MMDD, C, D or a reversal RC, RD, the funds code, the amount with a comma,
+// the type, the reference of the account owner and, after //, the one of the bank
+mt940References (TEXT o) = substring(o, r'^[0-9]{6}(?:[0-9]{4})?R?[CD][A-Z]?[0-9]+,[0-9]*[A-Z][A-Z0-9]{3}(.*)$');
+
+readFile (BankStatement s, FILE data) + WHEN type(format(s)) = BankStatementFileType.mt940 THEN {
+    // the fields: a line that does not begin with a tag (:20:, :61:...) continues the field above it, the break of the lines is kept
+    // in the field as \r
+    LOCAL field = TEXT (INTEGER);
+    fileToString(data, charset(format(s)));
+    field(INTEGER i) <- array(regexpReplace(regexpReplace(resultString(), r'\r', '', r'g'), r'\n(?!:[0-9]{2}[A-Z]?:)', '\r', r'g'), '\n', i);
+    LOCAL tag = STRING (INTEGER);
+    tag(INTEGER i) <- substring(field(i), r'^:([0-9]{2}[A-Z]?):');
+    // the first line of a field: the further ones are read only in the details
+    LOCAL content = TEXT (INTEGER);
+    content(INTEGER i) <- getWord(substrFrom(field(i), length(tag(i)) + 3), '\r', 1);
+
+    // a statement - or a page of one - is the fields from its reference (:20:): the account (:25:), the opening balance (:60F:, :60M:),
+    // the operations (:61:, each followed by its details :86:) and the closing balance (:62F:, :62M:)
+    LOCAL statement = INTEGER (INTEGER);
+    statement(INTEGER i) <- (GROUP MAX INTEGER j IF tag(j) = r'20' AND j <= i) WHERE tag(i);
+    LOCAL opening = TEXT (INTEGER);
+    opening(INTEGER st) <- (GROUP LAST content(INTEGER i) ORDER i WHERE statement(i) = st AND startsWith(tag(i), r'60'));
+    LOCAL closing = TEXT (INTEGER);
+    closing(INTEGER st) <- (GROUP LAST content(INTEGER i) ORDER i WHERE statement(i) = st AND startsWith(tag(i), r'62'));
+    statementAccount(INTEGER st) <- (GROUP LAST content(INTEGER i) ORDER i WHERE statement(i) = st AND tag(i) = r'25');
+    statementOpening(INTEGER st) <- mt940Balance(opening(st));
+    statementClosing(INTEGER st) <- mt940Balance(closing(st));
+    statementDate(INTEGER st) <- toDateFormat(substring(closing(st), r'^[CD]([0-9]{6})'), r'YYMMDD');
+
+    LOCAL operation = TEXT (INTEGER);
+    operation(INTEGER i) <- content(i) WHERE tag(i) = r'61';
+    rowStatement(INTEGER i) <- statement(i) WHERE operation(i);
+    // the date is the entry one - MMDD, in the year that brings it nearest to the value date - else the value one
+    LOCAL valueDate = DATE (INTEGER);
+    valueDate(INTEGER i) <- toDateFormat(substring(operation(i), r'^([0-9]{6})'), r'YYMMDD');
+    LOCAL entryDate = DATE (INTEGER);
+    entryDate(INTEGER i) <- toDateFormat(left(operation(i), 2) + substring(operation(i), r'^[0-9]{6}([0-9]{4})'), r'YYMMDD');
+    rowDate(INTEGER i) <- OVERRIDE (sumYear(entryDate(i), -1) IF daysBetweenDates(entryDate(i), valueDate(i)) > 183),
+                                   (sumYear(entryDate(i), 1) IF daysBetweenDates(valueDate(i), entryDate(i)) > 183), entryDate(i), valueDate(i);
+    // credit is C or a reversal of debit RD
+    rowAmount(INTEGER i) <- (IF regexPatternMatch(operation(i), r'^[0-9]{6}([0-9]{4})?(C|RD)') THEN 1 ELSE -1)
+        * NUMERIC[14,2](replace(substring(operation(i), r'^[0-9]{6}(?:[0-9]{4})?R?[CD][A-Z]?([0-9]+,[0-9]*)'), r',', r'.'));
+    rowCurrency(INTEGER i) <- substring(opening(statement(i)), r'^[CD][0-9]{6}([A-Z]{3})') WHERE operation(i);
+    // the reference is the one of the account owner, unless NONREF, else the one of the bank
+    rowReference(INTEGER i) <- ISTRING[50](OVERRIDE (getWord(mt940References(operation(i)), r'//', 1) IF NOT getWord(mt940References(operation(i)), r'//', 1) = r'NONREF'),
+                                                   getWord(mt940References(operation(i)), r'//', 2));
+
+    // the details are the note, their lines joined with spaces - unless they are subfields, which the lines cut anywhere
+    LOCAL details = TEXT (INTEGER);
+    details(INTEGER i) <- substrFrom(field(i + 1), 5) WHERE operation(i) AND tag(i + 1) = r'86';
+    rowNote(INTEGER i) <- ISTRING[200](trim(replace(details(i), '\r', ' ')));
+    IF subfieldSeparator(format(s)) THEN {
+        details(INTEGER i) <- replace(details(i), '\r', '');
+        rowCounterparty(INTEGER i) <- ISTRING[200](mt940Subfields(details(i), subfieldSeparator(format(s)), counterpartySubfields(format(s))));
+        rowAccount(INTEGER i) <- STRING[50](mt940Subfields(details(i), subfieldSeparator(format(s)), accountSubfields(format(s))));
+        rowNote(INTEGER i) <- ISTRING[200](mt940Subfields(details(i), subfieldSeparator(format(s)), noteSubfields(format(s))))
+            WHERE wordCount(details(i), subfieldSeparator(format(s))) > 1;
+    }
+}
