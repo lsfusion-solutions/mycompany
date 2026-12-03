@@ -181,6 +181,7 @@ Start documentation: [invoicing/invoicing.md](invoicing/invoicing.md)
 - [Payments](invoicing/payments.md)
 - [Incoming payments](invoicing/incoming-payments.md)
 - [Outgoing payments](invoicing/outgoing-payments.md)
+- [Bank statements](invoicing/bank-statements.md)
 - [Debt and payment calendar](invoicing/debt-and-calendar.md)
 
 ### Purchase

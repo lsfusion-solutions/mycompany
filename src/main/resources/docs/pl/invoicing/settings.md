@@ -24,8 +24,9 @@ Obok formularza „Ustawienia” grupa **„Konfiguracja”** zawiera te katalog
 - **[Podatki](taxes.md)** — podatki i stawki podatków;
 - **Warunki płatności** — zobacz poniżej;
 - **Banki** — katalog banków;
-- **Konta** — jeden katalog przechowujący zarówno **konta bankowe**, jak i **kasy** (dodawane odpowiednimi przyciskami);
-- **Konta analityczne** (pozycje przepływów pieniężnych) — służą do klasyfikacji płatności; dopuszczone per typ płatności.
+- **Konta** — jeden katalog przechowujący zarówno **konta bankowe**, jak i **kasy** (dodawane odpowiednimi przyciskami); karta konta bankowego firmy zawiera też format jego wyciągów bankowych;
+- **Konta analityczne** (pozycje przepływów pieniężnych) — służą do klasyfikacji płatności; dopuszczone per typ płatności;
+- **Formaty wyciągów bankowych** — jak banki eksportują operacje kont firmy (CSV, Excel, camt.053, MT940), zobacz [Wyciągi bankowe](bank-statements.md).
 
 Typy płatności dodatkowo mają flagę **„Płatność wewnętrzna” (Internal payment)** oraz ustawienie **dopuszczonych typów kont** (kasa / bank, wymagany co najmniej jeden).
 

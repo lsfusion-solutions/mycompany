@@ -182,6 +182,7 @@ Start dokumentacji: [invoicing/invoicing.md](invoicing/invoicing.md)
 - [Płatności](invoicing/payments.md)
 - [Płatności przychodzące](invoicing/incoming-payments.md)
 - [Płatności wychodzące](invoicing/outgoing-payments.md)
+- [Wyciągi bankowe](invoicing/bank-statements.md)
 - [Dług i kalendarz płatności](invoicing/debt-and-calendar.md)
 
 ### Zakup {#purchase}

@@ -30,6 +30,7 @@ Sections:
 - [Payments](payments.md)
   - [Incoming payments](incoming-payments.md)
   - [Outgoing payments](outgoing-payments.md)
+  - [Bank statements](bank-statements.md)
 - [Debt and payment calendar](debt-and-calendar.md)
 - [Taxes](taxes.md)
 - [Cost distribution](bill-cost.md)
@@ -81,10 +82,10 @@ Practical guideline:
 
 The "Invoicing" section contains the groups:
 
-- **Operations** — [Bills](bills.md), [Invoices](invoices.md), [Incoming payments](incoming-payments.md), [Outgoing payments](outgoing-payments.md), and Customs declarations.
+- **Operations** — [Bills](bills.md), [Invoices](invoices.md), [Incoming payments](incoming-payments.md), [Outgoing payments](outgoing-payments.md), [Bank statements](bank-statements.md), and Customs declarations.
 - **Processes** — [Mobile bill](mobile-bills.md).
 - **Reporting** — [Payment calendar](debt-and-calendar.md), [Debt aging](debt-and-calendar.md), [Reconciliation statement](debt-and-calendar.md), Payments, Bills report, Invoices report.
-- **Configuration** — the **Settings** form, [Taxes](taxes.md), Payment terms, Banks, Accounts (bank + cash), Analytic accounts.
+- **Configuration** — the **Settings** form, [Taxes](taxes.md), Payment terms, Banks, Accounts (bank + cash), Analytic accounts, [Bank statement formats](bank-statements.md).
 
 ![The "Invoicing" section in the navigator with expanded groups](images/invoicing-nav.webp)
 
@@ -105,6 +106,10 @@ Receipt of funds (payment from a customer/partner).
 #### [Outgoing payment](outgoing-payments.md)
 
 Withdrawal of funds (payment to a supplier, refund, other payouts).
+
+#### [Bank statement](bank-statements.md)
+
+The operations of a company bank account loaded from the file of the bank; posting it creates incoming and outgoing payments.
 
 #### [Debt](debt-and-calendar.md)
 

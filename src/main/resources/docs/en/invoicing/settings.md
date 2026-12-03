@@ -26,8 +26,9 @@ Alongside the Settings form, the **Configuration** group contains these director
 - **[Taxes](taxes.md)** — taxes and tax rates;
 - **Payment terms** — see below;
 - **Banks** — the bank reference;
-- **Accounts** — a single directory holding both **bank accounts** and **cash accounts** (added via the respective buttons);
-- **Analytic accounts** (cash-flow items) — used to classify payments; allowed per payment type.
+- **Accounts** — a single directory holding both **bank accounts** and **cash accounts** (added via the respective buttons); the card of a company bank account also holds the format of its bank statements;
+- **Analytic accounts** (cash-flow items) — used to classify payments; allowed per payment type;
+- **Bank statement formats** — how the banks export the operations of the company accounts (CSV, Excel, camt.053, MT940), see [Bank statements](bank-statements.md).
 
 Payment types additionally carry an **Internal payment** flag and an **allowed account types** setting (cash / bank, at least one required).
 

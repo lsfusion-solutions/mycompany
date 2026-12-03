@@ -30,6 +30,7 @@ Sekcje:
 - [Płatności](payments.md)
   - [Płatności przychodzące](incoming-payments.md)
   - [Płatności wychodzące](outgoing-payments.md)
+  - [Wyciągi bankowe](bank-statements.md)
 - [Dług i kalendarz płatności](debt-and-calendar.md)
 - [Podatki](taxes.md)
 - [Alokacja kosztów](bill-cost.md)
@@ -82,10 +83,10 @@ Wskazówka praktyczna:
 
 Sekcja „Fakturowanie” zawiera grupy:
 
-- **Operacje** — [faktury zakupu](bills.md), [faktury](invoices.md), [płatności przychodzące](incoming-payments.md), [płatności wychodzące](outgoing-payments.md) oraz deklaracje celne.
+- **Operacje** — [faktury zakupu](bills.md), [faktury](invoices.md), [płatności przychodzące](incoming-payments.md), [płatności wychodzące](outgoing-payments.md), [wyciągi bankowe](bank-statements.md) oraz deklaracje celne.
 - **Procesy** — [mobilna faktura zakupu](mobile-bills.md).
 - **Raportowanie** — [kalendarz płatności](debt-and-calendar.md), [wiekowanie zadłużenia](debt-and-calendar.md), [uzgodnienie sald](debt-and-calendar.md), Płatności, Raport faktur zakupu, Raport faktur.
-- **Konfiguracja** — formularz **„Ustawienia”**, [podatki](taxes.md), Warunki płatności, Banki, Konta (bankowe + kasowe), Konta analityczne.
+- **Konfiguracja** — formularz **„Ustawienia”**, [podatki](taxes.md), Warunki płatności, Banki, Konta (bankowe + kasowe), Konta analityczne, [Formaty wyciągów bankowych](bank-statements.md).
 
 ## Terminy
 
@@ -104,6 +105,10 @@ Wpływ środków (płatność od klienta/partnera).
 #### [Płatność wychodząca](outgoing-payments.md)
 
 Wypłata środków (płatność do dostawcy, zwrot, inne wypłaty).
+
+#### [Wyciąg bankowy](bank-statements.md)
+
+Operacje konta bankowego firmy wczytane z pliku banku; jego zaksięgowanie tworzy płatności przychodzące i wychodzące.
 
 #### [Dług](debt-and-calendar.md)
 

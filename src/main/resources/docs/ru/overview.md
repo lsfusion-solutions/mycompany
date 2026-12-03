@@ -181,6 +181,7 @@ slug: /
 - [Платежи](invoicing/payments.md)
 - [Входящие платежи](invoicing/incoming-payments.md)
 - [Исходящие платежи](invoicing/outgoing-payments.md)
+- [Банковские выписки](invoicing/bank-statements.md)
 - [Задолженность и календарь платежей](invoicing/debt-and-calendar.md)
 
 ### Закупка
