@@ -16,6 +16,8 @@ Wyciągi bankowe służą zwykle do:
 - Formaty plików banków: **„Fakturowanie” → „Konfiguracja” → „Formaty wyciągów bankowych”**.
 - Format, w jakim przychodzą wyciągi konta firmy: pole **„Format wyciągu bankowego”** w sekcji **„Wyciągi bankowe”** karty konta (**„Fakturowanie” → „Konfiguracja” → „Konta”**).
 
+![Lista wyciągów bankowych](images/bank-statements-list.webp)
+
 ## Szybki start
 
 1. Otwórz **„Wyciągi bankowe”** i kliknij **„Dodaj”**.
@@ -51,6 +53,8 @@ Daty i kwoty są rozpoznawane automatycznie: daty w postaci `2026-12-01` lub `01
 
 Dla CSV **„Separator”** to separator kolumn (domyślnie `;`), a **„Kodowanie”** to kodowanie pliku (domyślnie `UTF-8`; polskie banki często używają `Cp1250`). Pliki Excel (`.xlsx`, `.xls`) są czytane z pierwszego arkusza; komórki z datami i liczbami są brane bez zmian.
 
+![Format Generic CSV](images/bank-statement-format-csv.webp)
+
 ### camt.053
 
 Wyciąg ISO 20022 w XML, w dowolnej wersji. Plik może zawierać wyciągi z kilku dni i kilku rachunków. Ustawienia nie są potrzebne.
@@ -73,6 +77,8 @@ Typowe ustawienia:
 
 Bez separatora albo gdy szczegóły nie mają podpól, cały tekst `:86:` staje się notatką.
 
+![Format MT940 (PL)](images/bank-statement-format-mt940.webp)
+
 ## Wyciąg
 
 Nagłówek zawiera:
@@ -83,6 +89,8 @@ Nagłówek zawiera:
 - **„Bilans”**: **„Saldo otwarcia”** i **„Saldo zamknięcia”**, **„Obrót”** — suma pozycji, oraz **„Różnica”** = saldo zamknięcia − saldo otwarcia − obrót. Niepusta różnica, podświetlona na czerwono, oznacza, że pozycje nie wyjaśniają sald.
 
 Każda pozycja zawiera **„Datę”**, **„Kwotę”** (dodatnia — wpływ, ujemna — wypłata), **„Kontrahenta”** i **„Rachunek kontrahenta”** tak, jak zapisano je w pliku, **„Notatkę”**, **„Odnośnik wewnętrzny”**, **„Partnera”**, **„Typ płatności”** oraz, po zaksięgowaniu, **„Płatność”**. Pozycje można też dodawać i edytować ręcznie.
+
+![Wyciąg bankowy zaimportowany z pliku camt.053](images/bank-statement-card.webp)
 
 ## Import pliku
 
@@ -140,6 +148,8 @@ Kliknij **„Zaksięguj”**. Wyciąg zostanie zapisany, a dla każdej pozycji z
 Jak każda płatność, płatność, której **„Odnośnik wewnętrzny”** zawiera numer dokumentu jej partnera, jest automatycznie dopasowywana do tego dokumentu (zobacz [Płatności przychodzące](incoming-payments.md)).
 
 Zaksięgowany wyciąg jest tylko do odczytu; kolumna **„Płatność”** otwiera płatność pozycji.
+
+![Zaksięgowany wyciąg bankowy](images/bank-statement-posted.webp)
 
 **„Rozksięguj”** prosi o potwierdzenie (*Wszystkie płatności wyciągu zostaną usunięte. Kontynuować?*), usuwa płatności wyciągu razem z ich dopasowaniem do dokumentów i przywraca wyciąg do edycji. Pozycji, która ma płatność, nie można usunąć (*Nie można usunąć pozycji, z której utworzono płatność*).
 

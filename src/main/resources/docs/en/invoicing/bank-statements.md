@@ -16,6 +16,8 @@ Bank statements are typically used to:
 - Formats of the bank files: **“Invoicing” → “Configuration” → “Bank statement formats”**.
 - The format the statements of a company account come in: the **Bank statement format** field in the **Bank statements** section of the account card (**“Invoicing” → “Configuration” → “Accounts”**).
 
+![The list of bank statements](images/bank-statements-list.webp)
+
 ## Quick start
 
 1. Open **“Bank statements”** and click **“Add”**.
@@ -51,6 +53,8 @@ Dates and amounts are recognized automatically: dates like `2026-12-01` or `01.1
 
 For CSV, **Separator** is the delimiter of the columns (`;` by default) and **Charset** is the encoding of the file (`UTF-8` by default; Polish banks often use `Cp1250`). Excel files (`.xlsx`, `.xls`) are read from the first sheet; cells with dates and numbers are taken as they are.
 
+![The Generic CSV format](images/bank-statement-format-csv.webp)
+
 ### camt.053
 
 The ISO 20022 statement in XML, of any version. A file may contain the statements of several days and several accounts. No settings are needed.
@@ -73,6 +77,8 @@ Typical settings:
 
 Without a separator, or when the details have no subfields, the whole text of `:86:` becomes the note.
 
+![The MT940 (PL) format](images/bank-statement-format-mt940.webp)
+
 ## The statement
 
 The header holds:
@@ -83,6 +89,8 @@ The header holds:
 - **Balance**: **Opening balance** and **Closing balance**, **Turnover** — the sum of the lines, and **Difference** = closing balance − opening balance − turnover. A non-empty difference, highlighted in red, means that the lines do not explain the balances.
 
 Each line holds the **Date**, the **Amount** (positive — money received, negative — money paid), the **Counterparty** and the **Counterparty account** as written in the file, the **Note**, the **Reference**, the **Partner**, the **Payment type** and, after posting, the **Payment**. Lines can also be added and edited by hand.
+
+![A bank statement imported from a camt.053 file](images/bank-statement-card.webp)
 
 ## Importing a file
 
@@ -140,6 +148,8 @@ Click **“Post”**. The statement is saved and a payment in status **Done** is
 As with any payment, a payment whose **Reference** contains the number of a document of its partner is matched with that document automatically (see [Incoming payments](incoming-payments.md)).
 
 A posted statement is read-only; the **Payment** column opens the payment of a line.
+
+![A posted bank statement](images/bank-statement-posted.webp)
 
 **“Unpost”** asks for confirmation (*All payments of the statement will be deleted. Continue ?*), deletes the payments of the statement together with their matching with documents, and returns the statement to editing. A line that has a payment cannot be deleted (*You cannot delete the line from which the payment was created*).
 
