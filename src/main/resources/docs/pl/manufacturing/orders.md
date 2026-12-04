@@ -111,8 +111,8 @@ Bieżący status jest pokazywany jako łańcuch etapów (Oczekiwanie → Gotowy 
 
 ### Zakładki
 
-- **„Materiały”** — pole **„Lokalizacja materiałów”** oraz linie materiałów: **„№”**, **„Towar”**, **„Opis”**, **„JM”**, **„Kod kreskowy”**, **„ID”**, **„Do zużycia”**, a także kolumny dostępności **„Na stanie”** / **„Oczekiwane”** / **„Dostępne”** / **„Zarezerwowane”** oraz — gdy zamówienie jest w trakcie realizacji — faktyczne **„Zużyte”**. Jeśli używane są [partie](lots-and-printing.md), pokazywany jest panel partii dla linii.
-- **„Produkty wyprodukowane”** — pole **„Lokalizacja produktów”** oraz linie produktów: **„№”**, **„Towar”**, **„JM”**, **„Kod kreskowy”**, **„ID”**, **„Produkcja”** (plan), **„Udział kosztów”** oraz — gdy zamówienie jest w trakcie realizacji — faktyczne **„Wyprodukowano”**. Dla towarów śledzonych partiami pokazywany jest panel partii dla linii.
+- **„Materiały”** — pole **„Lokalizacja materiałów”** (domyślnie z [typu](settings.md) zamówienia) oraz linie materiałów: **„№”**, **„Towar”**, **„Opis”**, **„JM”**, **„Kod kreskowy”**, **„ID”**, **„Do zużycia”**, a także kolumny dostępności **„Na stanie”** / **„Oczekiwane”** / **„Dostępne”** / **„Zarezerwowane”** oraz — gdy zamówienie jest w trakcie realizacji — faktyczne **„Zużyte”**. Jeśli używane są [partie](lots-and-printing.md), pokazywany jest panel partii dla linii.
+- **„Produkty wyprodukowane”** — pole **„Lokalizacja produktów”** (domyślnie z [typu](settings.md) zamówienia) oraz linie produktów: **„№”**, **„Towar”**, **„JM”**, **„Kod kreskowy”**, **„ID”**, **„Produkcja”** (plan), **„Udział kosztów”** oraz — gdy zamówienie jest w trakcie realizacji — faktyczne **„Wyprodukowano”**. Dla towarów śledzonych partiami pokazywany jest panel partii dla linii.
 - **„Zlecenia produkcyjne”** — [zlecenia produkcyjne](work-orders.md) zamówienia wraz z ich statusami.
 - **„Komentarze”**, **„Pliki”** (załączniki) oraz **„Historia”** statusów.
 

@@ -19,8 +19,14 @@ WHEN SET(done(ManufacturingOrder o)) AND NOT CHANGED(executionDateTime(o)) DO ex
 executionDateTime 'Execution date' (ConsumedLine l) = executionDateTime(manufacturingOrder(l));
 executionDate 'Execution date' (ConsumedLine l) = executionDate(manufacturingOrder(l));
 
+productsLocation 'Products location' = DATA Location (ManufacturingOrderType);
+nameProductsLocation 'Products location' (ManufacturingOrderType t) = name(productsLocation(t));
+EXTEND FORM manufacturingOrderType PROPERTIES(o) nameProductsLocation;
+DESIGN manufacturingOrderType { default { MOVE PROPERTY(nameProductsLocation(o)); } }
+
 productsLocation 'Products location' = DATA Location (ManufacturingOrder);
 nameProductsLocation 'Products location' (ManufacturingOrder m) = name(productsLocation(m));
+WHEN LOCAL SETCHANGED(type(ManufacturingOrder mo)) AND productsLocation(type(mo)) AND NOT CHANGED(productsLocation(mo)) DO productsLocation(mo) <- productsLocation(type(mo));
 CONSTRAINT SETCHANGED(productsLocation(ManufacturingOrder o)) AND internalUse(productsLocation(o)) CHECKED BY productsLocation[ManufacturingOrder]
     MESSAGE 'The selected location is for internal use';
 

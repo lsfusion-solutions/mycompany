@@ -19,7 +19,7 @@ The form is organized into tabs:
 The **Manufacturing order type** tab contains the directory of manufacturing order types. The type card defines:
 
 - **Name**, **ID** and **Numerator** (number generation);
-- in the **Default** block — the **Materials location** (the default storage location for materials, substituted into new orders of this type);
+- in the **Default** block — the **Materials location** and the **Products location** (the default storage locations for materials and for finished products; they are substituted into an order when this type is selected in it);
 - in the **Other information** block — the **Unbuild** flag: orders of this type perform [disassembly](unbuild.md) instead of production;
 - in the **Scrap** block — the **Scrap type**: the type of [scrap](scrap.md) document created from an order of this type.
 
@@ -44,7 +44,7 @@ The **Configuration** group also contains:
 
 ## Recommended setup order
 
-1. Create manufacturing order types and configure their numerators and materials locations.
+1. Create manufacturing order types and configure their numerators, materials locations and products locations.
 2. If you use [disassembly](unbuild.md), create a type with the **Unbuild** flag.
 3. If you record [scrap](scrap.md), set the **Scrap type** on the relevant order types.
 4. If you use [work orders](work-orders.md), create work centers (operations are usually entered directly in Bills of Materials).

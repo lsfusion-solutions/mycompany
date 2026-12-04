@@ -17,7 +17,7 @@ Formularz jest podzielony na zakładki:
 Zakładka **„Typ zamówienia produkcji”** zawiera katalog typów zamówień produkcji. Karta typu definiuje:
 
 - pola **„Nazwa”**, **„ID”** i **„Licznik”** (generowanie numerów);
-- w bloku **„Domyślnie”** — pole **„Lokalizacja materiałów”** (domyślna lokalizacja składowania materiałów, podstawiana do nowych zamówień tego typu);
+- w bloku **„Domyślna”** — pola **„Lokalizacja materiałów”** i **„Lokalizacja produktów”** (domyślne lokalizacje składowania materiałów i wyrobów gotowych, podstawiane do zamówienia przy wyborze w nim tego typu);
 - w bloku **„Inne informacje”** — flagę **„Demontaż”**: zamówienia tego typu wykonują [demontaż](unbuild.md) zamiast produkcji;
 - w bloku **„Odpad”** — **„Typ odpadu”**: typ dokumentu [odpadu](scrap.md) tworzonego z zamówienia tego typu.
 
@@ -42,7 +42,7 @@ Grupa **„Konfiguracja”** zawiera również:
 
 ## Rekomendowana kolejność konfiguracji
 
-1. Utwórz typy zamówień produkcji oraz skonfiguruj ich liczniki i lokalizacje materiałów.
+1. Utwórz typy zamówień produkcji oraz skonfiguruj ich liczniki, lokalizacje materiałów i lokalizacje produktów.
 2. Jeśli używasz [demontażu](unbuild.md), utwórz typ z flagą **„Demontaż”**.
 3. Jeśli rejestrujesz [odpad](scrap.md), ustaw **„Typ odpadu”** na odpowiednich typach zamówień.
 4. Jeśli używasz [zleceń produkcyjnych](work-orders.md), utwórz stanowiska robocze (operacje zwykle wprowadza się bezpośrednio w zestawieniach materiałowych).

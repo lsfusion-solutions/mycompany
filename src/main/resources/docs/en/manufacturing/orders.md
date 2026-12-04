@@ -115,8 +115,8 @@ The current status is shown as a chain of stages (Waiting → Ready → In progr
 
 ### Tabs
 
-- **Materials** — the **Materials location** field and the material lines: **№**, **Item**, **Description**, **UoM**, **Barcode**, **ID**, **To consume**, plus the availability columns **On hand** / **Expected** / **Available** / **Reserved** and, when the order is in progress, the actual **Consumed**. If [lots](lots-and-printing.md) are used, a per-line lot panel is shown.
-- **Finished products** — the **Products location** field and the output lines: **№**, **Item**, **UoM**, **Barcode**, **ID**, **Manufacture** (planned), **Cost ratio** and, when the order is in progress, the actual **Produced**. A per-line lot panel is shown for lot-tracked items.
+- **Materials** — the **Materials location** field (taken from the order [type](settings.md) by default) and the material lines: **№**, **Item**, **Description**, **UoM**, **Barcode**, **ID**, **To consume**, plus the availability columns **On hand** / **Expected** / **Available** / **Reserved** and, when the order is in progress, the actual **Consumed**. If [lots](lots-and-printing.md) are used, a per-line lot panel is shown.
+- **Finished products** — the **Products location** field (taken from the order [type](settings.md) by default) and the output lines: **№**, **Item**, **UoM**, **Barcode**, **ID**, **Manufacture** (planned), **Cost ratio** and, when the order is in progress, the actual **Produced**. A per-line lot panel is shown for lot-tracked items.
 - **Work orders** — the [work orders](work-orders.md) of the order with their statuses.
 - **Comments**, **Files** (attachments), and the status **History**.
 
