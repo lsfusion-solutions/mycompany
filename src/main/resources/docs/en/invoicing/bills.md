@@ -141,7 +141,7 @@ Statuses affect editing and printing availability. Under the hood these are cumu
 
 You can also flip these flags directly with the toggle buttons in the status group, and lock a document against editing with the manual lock toggle on the card.
 
-A **"Copy"** action creates a new Draft bill with the same vendor, company, type, note and lines (dates and accounts are not copied).
+A **"Copy"** action creates a new Draft bill with the same vendor and company together with their accounts, type, note and lines (dates and the vendor reference are not copied).
 
 Bills can also be created programmatically through an HTTP JSON import endpoint (`importBill`), separate from the file/GPT import described above.
 

@@ -32,7 +32,7 @@ Lista pokazuje między innymi:
 - **Dostawcę** i **Typ** faktury zakupu;
 - **Firmę** i **Warunki płatności**;
 - **Konto dostawcy** / **Konto firmy** (konta używane do rozliczeń);
-- **Indeks dostawcy** (wewnętrzny kod dokumentu u dostawcy);
+- **Kod wewnętrzny dostawcy** (kod dokumentu u dostawcy);
 - **Walutę**;
 - **Opłacono** — kwotę już pokrytą dopasowanymi płatnościami;
 - **Notatkę**.
@@ -53,7 +53,7 @@ W nagłówku faktury zakupu zwykle uzupełnia się:
 - **Konto dostawcy** / **Konto firmy** — konta rozliczeniowe. Konto dostawcy musi należeć do wybranego dostawcy, a konto firmy — do firmy;
 - **Warunki płatności** (jeśli używane);
 - **Walutę** — domyślnie z typu faktury zakupu; kurs zasila kwotę bazową w walucie;
-- **Indeks dostawcy** — własny kod dokumentu u dostawcy, przydatny do wyszukiwania;
+- **Kod wewnętrzny dostawcy** — własny kod dokumentu u dostawcy, przydatny do wyszukiwania;
 - **Nasz przedstawiciel** — domyślnie bieżący użytkownik;
 - **Notatkę** oraz pole sformatowanego tekstu **Szczegóły**.
 
@@ -139,7 +139,7 @@ Statusy wpływają na możliwość edycji oraz dostępność wydruków. Wewnętr
 
 Możesz również bezpośrednio przełączać te flagi przyciskami w grupie statusów oraz zablokować dokument przed edycją ręcznym przełącznikiem blokady na karcie.
 
-Akcja **„Kopiuj”** tworzy nową fakturę zakupu w stanie „Projekt” z tym samym dostawcą, firmą, typem, notatką i liniami (daty i konta nie są kopiowane).
+Akcja **„Kopiuj”** tworzy nową fakturę zakupu w stanie „Projekt” z tym samym dostawcą i firmą (wraz z ich kontami), typem, notatką i liniami (daty i kod wewnętrzny dostawcy nie są kopiowane).
 
 Faktury zakupu można także tworzyć programowo przez punkt końcowy importu HTTP JSON (`importBill`), niezależnie od opisanego wyżej importu z pliku/GPT.
 

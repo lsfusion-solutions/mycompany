@@ -35,7 +35,7 @@ W zależności od ustawień faktura może być:
 - **Lokalizację** / adres dostawy (jeśli używane jest [Magazynowanie](../inventory/inventory.md));
 - **Warunki płatności** oraz obliczoną datę **Zapłać do**;
 - **Walutę** — domyślnie z typu faktury; kurs zasila kwotę bazową w walucie;
-- **Nasz przedstawiciel** (domyślnie bieżący użytkownik) oraz **Indeks klienta**;
+- **Nasz przedstawiciel** (domyślnie bieżący użytkownik) oraz **Kod wewnętrzny klienta**;
 - **Notatkę**.
 
 Karta ma także zakładki **Komentarze**, **Pliki** (`Plik faktury`) oraz oś czasu **historii statusów** (czas spędzony w każdym statusie).
@@ -71,7 +71,7 @@ Faktura przechodzi przez **„Projekt” → „Do zapłaty” → „Zapłacono
 
 Akcje **„Oznacz jako Do zrobienia”** i **„Anuluj”** są także dostępne jako operacje grupowe na liście faktur.
 
-Akcja **„Kopiuj”** tworzy nową fakturę w stanie „Projekt” z tym samym klientem, firmą, typem, notatką i liniami.
+Akcja **„Kopiuj”** tworzy nową fakturę w stanie „Projekt” z tym samym klientem i firmą (wraz z ich kontami), typem, kodem wewnętrznym klienta, notatką i liniami.
 
 ### Powiązanie z wydaniem
 

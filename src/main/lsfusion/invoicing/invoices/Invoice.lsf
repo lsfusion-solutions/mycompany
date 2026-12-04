@@ -90,7 +90,7 @@ idBankCompanyAccount 'Bank' (Invoice b) = idBank(companyAccount(b));
 nameBankCompanyAccount 'Bank' (Invoice b) = nameBank(companyAccount(b));
 bicBankCompanyAccount 'BIC/SWIFT' (Invoice b) = bicBank(companyAccount(b)); 
 
-WHEN LOCAL CHANGED(company(Invoice b)) DO companyAccount(b) <- defaultAccount(company(b));
+WHEN LOCAL CHANGED(company(Invoice b)) AND NOT CHANGED(companyAccount(b)) DO companyAccount(b) <- defaultAccount(company(b));
 
 CONSTRAINT companyAccount(Invoice b) AND NOT company(b) = holder(companyAccount(b))
     CHECKED BY companyAccount
@@ -346,7 +346,10 @@ clone ABSTRACT LIST (Invoice, Invoice);
 clone (Invoice to, Invoice from) + {
     type(to) <- type(from);
     customer(to) <- customer(from);
+    customerAccount(to) <- customerAccount(from);
     company(to) <- company(from);
+    companyAccount(to) <- companyAccount(from);
+    customerReference(to) <- customerReference(from);
     note(to) <- note(from);
     FOR invoice(InvoiceLine l) = from INLINE NEW nl = InvoiceLine DO {
         invoice(nl) <- to;

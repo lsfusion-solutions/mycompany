@@ -73,7 +73,7 @@ An invoice moves through **Draft → To pay → Paid**, and can be **Canceled** 
 
 Both **"Mark as Todo"** and **"Cancel"** are also available as bulk actions on the invoices list.
 
-A **"Copy"** action creates a new Draft invoice with the same customer, company, type, note and lines.
+A **"Copy"** action creates a new Draft invoice with the same customer and company together with their accounts, type, customer reference, note and lines.
 
 ### Relationship with shipment
 

@@ -78,7 +78,7 @@ CONSTRAINT vendorAccount(Bill b) AND NOT vendor(b) = holder(vendorAccount(b))
 // company account
 companyAccount 'Company account' = DATA Account (Bill);
 nameCompanyAccount 'Company account' (Bill b) = name(companyAccount(b));
-WHEN LOCAL CHANGED(company(Bill b)) DO companyAccount(b) <- defaultAccount(company(b));
+WHEN LOCAL CHANGED(company(Bill b)) AND NOT CHANGED(companyAccount(b)) DO companyAccount(b) <- defaultAccount(company(b));
 
 CONSTRAINT companyAccount(Bill b) AND NOT company(b) = holder(companyAccount(b))
     CHECKED BY companyAccount
@@ -315,7 +315,9 @@ clone ABSTRACT LIST (Bill, Bill);
 clone (Bill to, Bill from) + {
     type(to) <- type(from);
     vendor(to) <- vendor(from);
+    vendorAccount(to) <- vendorAccount(from);
     company(to) <- company(from);
+    companyAccount(to) <- companyAccount(from);
     note(to) <- note(from);
     FOR bill(BillLine l) = from INLINE NEW nl = BillLine DO {
         bill(nl) <- to;
