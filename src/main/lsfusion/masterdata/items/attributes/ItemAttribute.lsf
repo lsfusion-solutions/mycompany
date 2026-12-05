@@ -213,13 +213,17 @@ notMatchAttributeFilter(Item i) = GROUP SUM 1 IF countAttributeFilter(ItemAttrib
 CONSTRAINT attributeFilter(ItemAttribute a, ItemAttributeValue v) AND NOT itemAttribute(v) = a
     CHECKED BY attributeFilter MESSAGE '';
 
-META defineItemAttributeForm(form, obj, gobj)
+META defineItemAttributeForm(form, obj, gobj, cat)
     EXTEND FORM form
         OBJECTS ia = ItemAttribute BEFORE gobj
         PROPERTIES name(ia) READONLY, values(ia)
         FILTERS NOT notMatchAttributeFilter(obj)
-        FILTERS GROUP SUM 1 IF set(ia, Category cc) AND (level(cc, c) OR level(c, cc)) 
+        FILTERS GROUP SUM 1 IF set(ia, Category cc) AND (level(cc, cat) OR level(cat, cc)) 
     ;
+END
+
+META defineItemAttributeForm(form, obj, gobj)
+    @defineItemAttributeForm(form, obj, gobj, c);
 END
 
 META defineItemAttributeForm(form, obj)

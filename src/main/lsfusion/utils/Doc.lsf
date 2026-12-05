@@ -291,25 +291,25 @@ META defineDocSearchAction (doc, it, fun, capt)
     @defineDocSearchAction (doc, ###doc##Line, it, fun, capt);
 END
 
-META defineDocSearchTab (doc, it)
+META defineDocSearchTab (doc, it, cat)
     EXTEND FORM doc
-        TREE categories c = Category PARENT parent(c)
-        PROPERTIES READONLY name(c)
-        ORDERS name(c)
+        TREE categories cat = Category PARENT parent(cat)
+        PROPERTIES READONLY name(cat)
+        ORDERS name(cat)
         FILTERGROUP activeCategory
-            FILTER '{Active}' active(c) DEFAULT
+            FILTER '{Active}' active(cat) DEFAULT
         
         OBJECTS itm = ###it
         PROPERTIES(itm) READONLY name, nameUom, idBarCode, id, reference
         PROPERTIES(itm) READONLY nameCategory, level1, level2, level3, level4
         PROPERTIES(itm) NEWSESSION EDIT
         ORDERS name(itm)
-        FILTERS level(category(itm), c)
+        FILTERS level(category(itm), cat)
         FILTERGROUP active
             FILTER '{Active}' active(itm) 'F10' DEFAULT  
     ;
 
-    @defineItemAttributeForm(doc, itm, itm);
+    @defineItemAttributeForm(doc, itm, itm, cat);
         
     DESIGN doc {
         details {
@@ -335,6 +335,10 @@ META defineDocSearchTab (doc, it)
             }
         }
     }
+END
+
+META defineDocSearchTab (doc, it)
+    @defineDocSearchTab(doc, it, c);
 END
 
 META defineDocSearch (doc, it, fun, capt, let)

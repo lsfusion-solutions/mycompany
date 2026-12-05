@@ -8,6 +8,7 @@ NAMESPACE Manufacturing;
 lastConsumedLine (ManufacturingOrder o, Item i) = GROUP LAST ConsumedLine l ORDER l BY manufacturingOrder(l), item(l);
 
 @defineDocSearchAction(manufacturingOrder, ConsumedLine, item, consumed, 'Consumed');
+@defineDocSearchAction(manufacturingOrder, ConsumedLine, item, toConsume, 'To consume');
 
 @defineBarCodeSearch(manufacturingOrder, ConsumedLine, o, c, consumed);
 
@@ -17,3 +18,24 @@ lastFinishedLine (ManufacturingOrder o, Item i) = GROUP LAST FinishedLine l ORDE
 @defineDocSearchAction(manufacturingOrder, FinishedLine, item, produced, 'Produced');
 
 @defineBarCodeSearch(manufacturingOrder, FinishedLine, o, l, produced);
+
+// search (materials)
+@defineDocSearchTab(manufacturingOrder, item, cat);
+
+onHand 'On hand' (ManufacturingOrder o, Product p) = prevOnHand(materialsLocation(o), p);
+expected 'Expected' (ManufacturingOrder o, Product p) = prevExpected(materialsLocation(o), p);
+available 'Available' (ManufacturingOrder o, Product p) = prevAvailable(materialsLocation(o), p);
+
+EXTEND FORM manufacturingOrder
+    PROPERTIES(o, itm) READONLY onHand, expected, available
+    PROPERTIES(o, itm) READONLYIF readonly(o) toConsume ON CHANGE changeToConsume(o, itm)
+    FILTERGROUP available
+        FILTER 'Available' available(o, itm) OR NOT itm IS Product OR NOT materialsLocation(o) 'F5' DEFAULT
+;
+
+DESIGN manufacturingOrder {
+    details {
+        MOVE search AFTER finished;
+    }
+    PROPERTY(toConsume(o, itm)) { background = #EEEEFF; }
+}
