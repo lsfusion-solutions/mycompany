@@ -41,10 +41,10 @@ Typ zamówienia określa, jaka ilość jest przenoszona do faktury z linii zamó
 
 Linie zamówienia pokazują dwa pola pomocnicze:
 
-- **„Zafakturowano”** — ilość pokryta aktywnymi fakturami (nieanulowane, status „do zapłaty” lub wyżej);
-- **„Zapłacono”** — ilość pokryta w pełni opłaconymi fakturami.
+- **„Zafakturowane”** — ilość pokryta aktywnymi fakturami (nieanulowane, status „do zapłaty” lub wyżej);
+- **„Opłacono”** — ilość pokryta w pełni opłaconymi fakturami.
 
-Linie są podświetlane, gdy „Zafakturowano”/„Zapłacono” jest mniejsze niż ilość zamówiona; kliknięcie pola otwiera listę powiązanych faktur zakupu.
+Linie są podświetlane, gdy „Zafakturowane”/„Opłacono” jest mniejsze niż ilość zamówiona; kliknięcie pola otwiera listę powiązanych faktur zakupu.
 
 ## Jak utworzyć fakturę zakupu na podstawie zamówienia zakupu
 
@@ -88,6 +88,6 @@ Jeśli napotkasz takie ograniczenie:
 
 1. Sprawdź, czy utworzono faktury zakupu dla wszystkich linii.
 2. Sprawdź, czy płatności wychodzące zostały dopasowane do faktur zakupu.
-3. Upewnij się, że faktury zakupu i płatności nie mają statusu Anulowan.
+3. Upewnij się, że faktury zakupu i płatności nie mają statusu Anulowano.
 
 Zobacz też: [Ustawienia](settings.md).

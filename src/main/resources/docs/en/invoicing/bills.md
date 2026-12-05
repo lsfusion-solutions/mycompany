@@ -135,7 +135,7 @@ A bill moves through the statuses:
 Statuses affect editing and printing availability. Under the hood these are cumulative flags rather than a single field, so the status shown is the "highest" one reached.
 
 - in **Draft** you can freely change the header and lines. The **"Mark as Todo"** action (shown only in Draft) moves the bill to **To pay**;
-- in **To pay** the document is confirmed for further actions (payment registration, printing, corrections). The **"Mark as Paid"** action closes it;
+- in **To pay** the document is confirmed for further actions (payment registration, printing, corrections). The **Paid** toggle in the status group closes it;
 - in **Paid** the bill is considered settled. This status is also **set automatically** once matched payments fully cover the bill;
 - **Cancel** excludes the bill from accounting and debt. Cancel is available in any status except Draft/Canceled.
 
@@ -152,7 +152,7 @@ A bill can be linked to [outgoing payments](outgoing-payments.md). Based on matc
 - paid;
 - debt.
 
-The card carries a **Payments matching** block with two sub-lists — **Matched** payments and **Available** ones. Double-click an available payment (or use the **"Match"** action) to net it against the bill; the matched amount reduces the remaining debt and, once the bill is fully covered, its status flips to **Paid** automatically. Matching is only possible between documents of the same partner and company.
+The card carries a **Payments matching** block with two sub-lists — **Matched** payments and **Available** ones. Double-click an available payment (or use the **"Match"** action) to net it against the bill; the matched amount reduces the remaining debt and, once the bill is fully covered, its status flips to **Paid** automatically. Matching is only possible between documents of the same partner and company whose debt is kept in the same currency.
 
 #### Quick payment from the document
 

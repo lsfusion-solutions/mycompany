@@ -132,7 +132,7 @@ Many documents in "Invoicing" follow a typical lifecycle:
 
 - **Draft** — the document can be freely edited;
 - **To pay** — the document is confirmed for further actions (printing, creating related documents, payments matching);
-- **Paid** — the document is fully paid (in the Bill/Invoice card the action that drives this transition is **"Mark as Paid"**); on payments themselves the equivalent terminal status is **Done**;
+- **Paid** — the document is fully paid (in the Bill/Invoice card it is set manually with the **Paid** toggle in the status group); on payments themselves the equivalent terminal status is **Done**;
 - **Canceled** — the document is excluded from accounting/processes.
 
 Exact behavior depends on configuration. As a rule, the "higher" the status, the more restrictions there are on changing fields and lines.

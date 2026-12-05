@@ -68,7 +68,7 @@ An invoice moves through **Draft → To pay → Paid**, and can be **Canceled** 
 
 - in **Draft**, you can change the header and lines. **"Mark as Todo"** (shown only in Draft) moves the invoice to **To pay**;
 - in **To pay**, the document is confirmed for further actions — printing, creating a shipment, registering payments. Only from this status is **"Register Payment"** available;
-- in **Paid**, the document is considered settled. **"Mark as Paid"** sets it manually, and it is also **set automatically** once matched payments fully cover the invoice;
+- in **Paid**, the document is considered settled. The **Paid** toggle in the status group sets it manually, and it is also **set automatically** once matched payments fully cover the invoice;
 - **Cancel** excludes the document from the process and settlements (available in any status except Draft/Canceled).
 
 Both **"Mark as Todo"** and **"Cancel"** are also available as bulk actions on the invoices list.

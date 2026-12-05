@@ -31,7 +31,7 @@ Nad listą znajdują się filtry według **przedziału dat**, **typu**, **lokali
 
 ### Akcje listy
 
-Oprócz tworzenia/otwierania/usuwania dostępne są akcje masowe dla **zaznaczonych** dokumentów: **„Oznacz jako Do zrobenia”**, **„Sprawdź dostępność”**, **„Zatwierdź”**, **„Zaakceptowane”** (dla przemieszczeń z potwierdzeniem w miejscu docelowym), **„Kopiuj”** i **„Usuń”**. Akcja **„Utwórz przemieszczanie”** tworzy zbiorczo dokumenty przemieszczeń (zobacz [Zbiorcze tworzenie przemieszczeń](transfer-bulk-create.md)).
+Oprócz tworzenia/otwierania/usuwania dostępne są akcje masowe dla **zaznaczonych** dokumentów: **„Oznacz jako Do zrobienia”**, **„Sprawdź dostępność”**, **„Zatwierdź”**, **„Zaakceptowane”** (dla przemieszczeń z potwierdzeniem w miejscu docelowym), **„Kopiuj”** i **„Usuń”**. Akcja **„Utwórz przemieszczanie”** tworzy zbiorczo dokumenty przemieszczeń (zobacz [Zbiorcze tworzenie przemieszczeń](transfer-bulk-create.md)).
 
 ### Zakładka „Totals” na liście
 
@@ -118,17 +118,17 @@ Poniżej znajduje się dokładny zestaw statusów zdefiniowany w kodzie źródł
 5. **„Zaakceptowane”** — potwierdzenie [przyjęcia](receipts.md) w docelowej [lokalizacji](locations.md).
    - ten status jest używany, gdy przemieszczenie wymaga potwierdzenia po stronie miejsca docelowego;
    - po **„Wykonano”** staje się dostępna akcja potwierdzenia przyjęcia.
-6. **„Anulowan”** — dokument anulowany.
+6. **„Anulowano”** — dokument anulowany.
 
 Ważne: na liście statusów nie ma osobnego statusu „Kompletacja”. Kompletacja jest zrealizowana jako tryb pracy wg lokalizacji dla typów wydań z włączoną kompletacją (patrz niżej).
 
 ### Akcje przejścia statusu
 
-- **„Oznacz jako Do zrobenia”** — przenosi dokument z **„Projekt”** do **„Oczekiwanie”**.
+- **„Oznacz jako Do zrobienia”** — przenosi dokument z **„Projekt”** do **„Oczekiwanie”**.
 - **„Sprawdź dostępność”** — sprawdza/rezerwuje stan i przenosi dokument z **„Oczekiwanie”** do **„Gotowy”**.
 - **„Zatwierdź”** — potwierdza wydanie i przenosi je do **„Wykonano”**; data wykonania ustawia się automatycznie. Polecenie pomocnicze **„Wypełnij ilości (wykonane)”** kopiuje ilość planowaną do ilości wykonanej dla wszystkich pozycji. Jeżeli wydana ilość różni się od zaplanowanej, system ostrzega — chyba że na typie ustawiono **„Nie sprawdzaj wydanej ilości”**.
 - **„Zaakceptowane”** — dla przemieszczeń z potwierdzeniem w miejscu docelowym przenosi dokument z **„Wykonano”** do **„Zaakceptowane”**.
-- **„Anuluj”** — przenosi dokument do **„Anulowan”**.
+- **„Anuluj”** — przenosi dokument do **„Anulowano”**.
 - **„Kopiuj”** — tworzy nowy dokument w statusie Projekt z tym samym nagłówkiem i pozycjami.
 
 ### Wydania natychmiastowe

@@ -86,7 +86,7 @@ Po potwierdzeniu mogą stać się dostępne dokumenty powiązane (na przykład p
 
 ### Anulowanie zamówienia zakupu
 
-Akcja **„Anuluj”** oznacza zamówienie zakupu jako Anulowan.
+Akcja **„Anuluj”** oznacza zamówienie zakupu jako Anulowano.
 
 Zwykle anulowane zamówienia zakupu są wyłączone z dalszych automatycznych operacji i wyborów procesów.
 

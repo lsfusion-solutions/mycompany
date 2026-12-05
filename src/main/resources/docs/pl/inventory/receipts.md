@@ -35,7 +35,7 @@ Nad listą znajdują się filtry według **przedziału dat**, **typu**, **lokali
 
 - **Tworzenie**, **otwieranie**, **usuwanie** dokumentów (jeśli dozwolone przez status i uprawnienia).
 - **„Nieplanowane przyjęcie”** — tworzy przyjęcie z ustawioną flagą **„Nieplanowane”**; takie przyjęcie pomija etap **„Gotowy”** i może zostać zatwierdzone bezpośrednio ze statusu Projekt.
-- Akcje masowe na **zaznaczonych** dokumentach: **„Oznacz jako Do zrobenia”**, **„Zatwierdź”**, **„Kopiuj”** (kopiuje zaznaczone przyjęcia na nową datę) i **„Usuń”**.
+- Akcje masowe na **zaznaczonych** dokumentach: **„Oznacz jako Do zrobienia”**, **„Zatwierdź”**, **„Kopiuj”** (kopiuje zaznaczone przyjęcia na nową datę) i **„Usuń”**.
 - Jeżeli używane są przemieszczenia z potwierdzeniem w miejscu docelowym, lista ma także zakładkę **„Potwierdzenie akceptacji”** pokazującą przychodzące [przemieszczenia](transfers.md) oczekujące na akceptację w Twojej lokalizacji (zobacz [Wydania](shipments.md#akceptacja-w-miejscu-docelowym)).
 
 ## Karta przyjęcia
@@ -109,16 +109,16 @@ Poniżej znajduje się zestaw statusów **dokładnie taki, jak wynika z kodu źr
 4. **„Odłożenie”** — rozmieszczenie do lokalizacji podrzędnych.
    - dostępne **tylko jeśli** typ przyjęcia włącza odłożenie;
    - system sprawdza, że docelowa [lokalizacja](locations.md) jest dzieckiem lokalizacji dokumentu oraz że łączna ilość odłożona nie przekracza ilości przyjętej.
-5. **„Anulowan”** — dokument anulowany.
+5. **„Anulowano”** — dokument anulowany.
 
 ### Akcje przejścia statusu
 
 W karcie przyjęcia dostępne są następujące przyciski akcji, które przenoszą dokument między statusami:
 
-- **„Oznacz jako Do zrobenia”** — przenosi dokument z **„Projekt”** do **„Gotowy”** (dostępne także jako akcja masowa na liście przyjęć). Dla typów przyjęć z flagą **„Zwiększ dostępny stan”** przyjęcie w statusie **„Gotowy”** zwiększa ilość *oczekiwaną* w rejestrze rezerwacji, więc przychodzący towar już liczy się do dostępności.
-- **„Zatwierdź”** — potwierdza realizację i przenosi dokument do **„Wykonano”**; data wykonania ustawia się automatycznie. Przycisk wyświetla się, gdy dokument jest w statusie **„Gotowy”** (typowy przebieg: Projekt → „Oznacz jako Do zrobenia” → Gotowy → „Zatwierdź”). Dla przyjęć **natychmiastowych** — których flaga **„Nieplanowane”** jest ustawiona na samym przyjęciu (powstających także w wyniku akcji **„Nieplanowane przyjęcie”** z listy przyjęć) — ten sam przycisk pokazuje się również bezpośrednio ze statusu **„Projekt”**, ponieważ takie przyjęcia pomijają etap Gotowy. Na liście dostępna jest akcja masowa o tej samej nazwie. Polecenie pomocnicze **„Wypełnij ilości (wykonane)”** jednym kliknięciem kopiuje ilość planowaną do ilości wykonanej dla wszystkich pozycji. Jeżeli przyjęta ilość różni się od zaplanowanej, system ostrzega o różnicy — chyba że na typie przyjęcia ustawiono flagę **„Nie sprawdzaj przyjętej ilości”**.
+- **„Oznacz jako Do zrobienia”** — przenosi dokument z **„Projekt”** do **„Gotowy”** (dostępne także jako akcja masowa na liście przyjęć). Dla typów przyjęć z flagą **„Zwiększ dostępny stan”** przyjęcie w statusie **„Gotowy”** zwiększa ilość *oczekiwaną* w rejestrze rezerwacji, więc przychodzący towar już liczy się do dostępności.
+- **„Zatwierdź”** — potwierdza realizację i przenosi dokument do **„Wykonano”**; data wykonania ustawia się automatycznie. Przycisk wyświetla się, gdy dokument jest w statusie **„Gotowy”** (typowy przebieg: Projekt → „Oznacz jako Do zrobienia” → Gotowy → „Zatwierdź”). Dla przyjęć **natychmiastowych** — których flaga **„Nieplanowane”** jest ustawiona na samym przyjęciu (powstających także w wyniku akcji **„Nieplanowane przyjęcie”** z listy przyjęć) — ten sam przycisk pokazuje się również bezpośrednio ze statusu **„Projekt”**, ponieważ takie przyjęcia pomijają etap Gotowy. Na liście dostępna jest akcja masowa o tej samej nazwie. Polecenie pomocnicze **„Wypełnij ilości (wykonane)”** jednym kliknięciem kopiuje ilość planowaną do ilości wykonanej dla wszystkich pozycji. Jeżeli przyjęta ilość różni się od zaplanowanej, system ostrzega o różnicy — chyba że na typie przyjęcia ustawiono flagę **„Nie sprawdzaj przyjętej ilości”**.
 - **„Odłożenie”** — dla typów przyjęć obsługujących odłożenie przenosi dokument z **„Wykonano”** do **„Odłożenie”** po wypełnieniu pozycji odłożenia.
-- **„Anuluj”** — przenosi dokument do **„Anulowan”**.
+- **„Anuluj”** — przenosi dokument do **„Anulowano”**.
 - **„Kopiuj”** — tworzy nowe przyjęcie w statusie Projekt z tym samym nagłówkiem i pozycjami.
 
 ## Odłożenie (ewidencja adresowa)

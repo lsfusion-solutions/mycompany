@@ -1,0 +1,78 @@
+MODULE OutgoingPaymentMatching;
+
+REQUIRE OutgoingPaymentDebt;
+
+NAMESPACE Invoicing;
+
+// the payments with an unmatched amount and the debts they can be matched to, the earliest due first
+FORM outgoingPaymentMatching 'Outgoing payments matching'
+    OBJECTS dates = INTERVAL[DATE] PANEL NULL
+    PROPERTIES filterDates 'Date interval' = VALUE(dates)
+
+    OBJECTS p = OutgoingPayment
+    PROPERTIES(p) READONLY dateTime, number
+    PROPERTIES(p) namePartner
+    PROPERTIES(p) READONLYIF readonly(p) descriptionContract
+    PROPERTIES(p) READONLY sourceAmount, nameSourceCurrency, paid, left, nameAmountCurrency, note, reference
+    PROPERTIES(p) NESTEDSESSION EDIT
+    FILTERS active[Debt](p), NOT date(p) < from(dates), NOT date(p) > to(dates)
+    FILTERGROUP notMatched
+        FILTER 'Not matched' left(p) DEFAULT
+
+    OBJECTS d = IncomingDebt
+    PROPERTIES(d) READONLY dateTime, dueDateTime, number, class, type, namePartner, amount, left, nameAmountCurrency
+    PROPERTIES pay(d, p) TOOLBAR
+    // the debts of the partner of the payment or, while it has no partner, the open debts of any partner of its company
+    // in its currency
+    FILTERS canBePaid(d, p) OR (NOT partner(p) AND partner(d) AND company(d) = company(p) AND amountCurrency(d) = amountCurrency(p)
+                AND NOT skipMatched(d, p) AND left(d, p) > 0 AND active(d))
+    ORDERS (OVERRIDE dueDateTime(d), dateTime(d))
+
+    OBJECTS md = IncomingDebt
+    PROPERTIES(md) READONLY dateTime, number, class, type, amount
+    PROPERTIES paid(md, p)
+    FILTERS paid(md, p), active(md)
+;
+
+// each payment shown pays off the open debt of its partner with the same amount, the earliest due one. The debts are found before any
+// is paid off, so the payments of one partner and amount find the same debt: the earliest payment pays it off, each next run one more
+matchOutgoingByAmount 'Match by amount' () {
+    FOR [FILTER outgoingPaymentMatching.p](OutgoingPayment p)
+            AND IncomingDebt d = (GROUP LAST IncomingDebt id ORDER DESC (OVERRIDE dueDateTime(id), dateTime(id)), id WHERE sameAmount(id, p))
+            ORDER dateTime(p), p DO
+        pay(d, p);
+}
+
+EXTEND FORM outgoingPaymentMatching
+    PROPERTIES DRAW p TOOLBAR matchOutgoingByAmount()
+;
+
+DESIGN outgoingPaymentMatching {
+    OBJECTS {
+        NEW header FIRST {
+            horizontal = TRUE;
+            MOVE PROPERTY(filterDates);
+        }
+        NEW debts {
+            fill = 1;
+            horizontal = TRUE;
+            MOVE BOX(d) { caption = 'Available'; }
+            MOVE BOX(md) { caption = 'Matched'; }
+        }
+    }
+}
+
+// the button on the payments list
+outgoingPaymentMatching 'Payments matching' () {
+    NEWSESSION SHOW outgoingPaymentMatching;
+}
+
+EXTEND FORM outgoingPayments
+    PROPERTIES() outgoingPaymentMatching
+;
+
+DESIGN outgoingPayments {
+    actions {
+        MOVE PROPERTY(outgoingPaymentMatching()) { alignment = STRETCH; }
+    }
+}

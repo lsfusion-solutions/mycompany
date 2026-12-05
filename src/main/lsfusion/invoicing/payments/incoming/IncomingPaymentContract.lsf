@@ -5,3 +5,9 @@ REQUIRE IncomingPayment, Contract;
 NAMESPACE Invoicing;
 
 @defineDocContract(incomingPayment, p, partner, otherInformation);
+
+// a new payment without a contract takes the contract of its partner with the company, when it is the only one; an internal
+// payment is no settlement under a contract
+WHEN SET(IncomingPayment p IS IncomingPayment) AND NOT contract(p) AND NOT interpay(type(p))
+        AND singleContract(company(p), partner(p)) DO
+    contract(p) <- singleContract(company(p), partner(p));

@@ -18,7 +18,7 @@ Odpad służy do rejestrowania zmniejszeń stanów magazynowych z przyczyn niezw
 
 Przyczyna odpisu jest reprezentowana przez **typ** dokumentu (katalog typów odpadu — na przykład „Uszkodzenia”, „Straty”, „Przeterminowanie”), a nie przez osobne pole w pozycji. Typy odpadu konfiguruje się w **„Magazynowanie” → „Konfiguracja” → „Ustawienia”**; każdy typ ma własny **licznik** (regułę numeracji) i domyślną **lokalizację**.
 
-Dokument odpadu przechodzi przez statusy **„Projekt” → „Wykonano”**, z **„Anulowan”** jako alternatywnym stanem końcowym.
+Dokument odpadu przechodzi przez statusy **„Projekt” → „Wykonano”**, z **„Anulowano”** jako alternatywnym stanem końcowym.
 
 ## Karta odpadu
 
@@ -34,7 +34,7 @@ Pozycje zawierają **towar**, jego **JM**, **kod kreskowy/ID/odnośnik** oraz **
 Przyciski akcji:
 
 - **„Zatwierdź”** — potwierdza odpis (widoczny w statusie Projekt);
-- **„Anuluj”** — przenosi dokument do statusu Anulowan;
+- **„Anuluj”** — przenosi dokument do statusu Anulowano;
 - **„Kopiuj”** — tworzy nowy odpad w statusie Projekt z tym samym nagłówkiem i pozycjami;
 - **„Drukuj”** — drukuje dokument według konfigurowalnego szablonu (szablony można przypisywać per typ odpadu);
 - **„Etykiety”** — drukuje etykiety towarów.

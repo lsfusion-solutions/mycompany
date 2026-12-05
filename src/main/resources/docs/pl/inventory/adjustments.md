@@ -6,7 +6,7 @@ Korekta zapasów (liczenie zapasów) służy do porównania stanu systemowego z 
 
 Otwórz **„Magazynowanie” → „Operacje” → „Korekty zapasów”**.
 
-Korekta przechodzi przez statusy: **„Projekt”** → **„W trakcie”** → **„Wykonano”**, z **„Anulowan”** jako alternatywnym stanem końcowym. Rozbieżność dla każdej pozycji jest przeliczana automatycznie, gdy dokument jest **„W trakcie”** (jako ilość zliczona minus ilość na stanie), a odpowiednie zapisy w rejestrze stanów są tworzone, gdy dokument przechodzi do **„Wykonano”**.
+Korekta przechodzi przez statusy: **„Projekt”** → **„W trakcie”** → **„Wykonano”**, z **„Anulowano”** jako alternatywnym stanem końcowym. Rozbieżność dla każdej pozycji jest przeliczana automatycznie, gdy dokument jest **„W trakcie”** (jako ilość zliczona minus ilość na stanie), a odpowiednie zapisy w rejestrze stanów są tworzone, gdy dokument przechodzi do **„Wykonano”**.
 
 ## Typy korekt
 
@@ -29,9 +29,9 @@ W przeglądzie pomagają szybkie filtry pozycji: **„Różnica”** (F10), **�
 
 ## Akcje przejścia statusu
 
-- **„Oznacz jako Do zrobenia”** — przenosi dokument z **„Projekt”** do **„W trakcie”**;
+- **„Oznacz jako Do zrobienia”** — przenosi dokument z **„Projekt”** do **„W trakcie”**;
 - **„Zatwierdź”** — przenosi go z **„W trakcie”** do **„Wykonano”** i księguje rozbieżności;
-- **„Anuluj”** — przenosi dokument do **„Anulowan”**.
+- **„Anuluj”** — przenosi dokument do **„Anulowano”**.
 
 ## Typowy przebieg
 
@@ -47,7 +47,7 @@ Poniżej znajduje się rekomendowana sekwencja kroków. Działa zarówno dla pe�
    - W razie potrzeby ustaw dodatkowe parametry (np. włącz [partie](lots-and-packages.md), **„Pokaż koszt”** lub **„Spisy inwentaryzacyjne”** — patrz niżej).
    - Użyj akcji **„Wypełnić”**, aby wypełnić pozycje (dla typów „Wszystkie” / „Według kategorii”).
 3. **Przejście do statusu `W trakcie`**
-   - Przenieś korektę do statusu **`W trakcie`** (przycisk **„Oznacz jako Do zrobenia”**).
+   - Przenieś korektę do statusu **`W trakcie`** (przycisk **„Oznacz jako Do zrobienia”**).
    - Następnie użyj wybranej metody liczenia: przez spisy inwentaryzacyjne (patrz niżej), zakładkę „Wyszukaj” albo ręczne wprowadzanie.
 4. **Wprowadzenie ilości faktycznych**
    - Wypełnij **zliczone ilości** dla towarów.

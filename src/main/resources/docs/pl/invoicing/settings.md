@@ -10,10 +10,10 @@ Otwórz **„Fakturowanie” → „Konfiguracja” → „Ustawienia”**.
 
 Sam formularz **„Ustawienia”** (**„Konfiguracja” → „Ustawienia”**) zawiera:
 
-- katalogi **typów dokumentów** — **typy faktur zakupu**, **typy faktur**, **typy płatności przychodzących**, **typy płatności wychodzących** — każdy z numeratorem, partnerem domyślnym, ustawieniem, czy **cena zawiera podatki**, zachowaniem płatności/wydań oraz (dla zwrotów) flagą **„Zwrot” (Return)** i powiązanym **„Typem zwrotu” (Return type)** opisanymi w sekcji [Zwroty i korekty](refunds-and-corrections.md);
+- katalogi **typów dokumentów** — **typy faktur zakupu**, **typy faktur**, **typy płatności przychodzących**, **typy płatności wychodzących** — każdy z numeratorem, partnerem domyślnym, ustawieniem, czy **cena zawiera podatki**, zachowaniem płatności/wydań oraz (dla zwrotów) flagą **„Zwrot”** i powiązanym polem **„Typ zwrotu”**, opisanymi w sekcji [Zwroty i korekty](refunds-and-corrections.md);
 - katalog **grup podatków**;
 - zakładkę **„Przedział wiekowania”** — granice przedziałów raportu [wiekowania zadłużenia](debt-and-calendar.md) (zobacz poniżej);
-- przełącznik **„Nie przeliczaj długu na walutę domyślną” (Skip converting debt to default currency)** — po włączeniu wartości długu są utrzymywane w walucie własnej każdego dokumentu, zamiast być przeliczane na walutę domyślną.
+- przełącznik **„Pomiń konwersję długu na domyślną walutę”** — po włączeniu wartości długu są utrzymywane w walucie własnej każdego dokumentu, zamiast być przeliczane na walutę domyślną.
 
 Każdy typ dokumentu może również określać **walutę domyślną** podstawianą do jego dokumentów. Jest to niezależne od ogólnosystemowej **waluty domyślnej**, na którą przeliczane są wartości długu (o ile nie włączono przełącznika powyżej).
 
@@ -28,7 +28,9 @@ Obok formularza „Ustawienia” grupa **„Konfiguracja”** zawiera te katalog
 - **Konta analityczne** (pozycje przepływów pieniężnych) — służą do klasyfikacji płatności; dopuszczone per typ płatności;
 - **Formaty wyciągów bankowych** — jak banki eksportują operacje kont firmy (CSV, Excel, camt.053, MT940), zobacz [Wyciągi bankowe](bank-statements.md).
 
-Typy płatności dodatkowo mają flagę **„Płatność wewnętrzna” (Internal payment)** oraz ustawienie **dopuszczonych typów kont** (kasa / bank, wymagany co najmniej jeden).
+Typy płatności dodatkowo mają flagę **„Płatność wewnętrzna”** oraz ustawienie **„Dozwolone typy konta”** (kasa / bank, wymagany co najmniej jeden).
+
+Flaga **„Nie jest rozliczeniem z partnerem”** w karcie typu płatności oznacza typy, których płatności nie są rozliczeniami z partnerami — np. prowizje i odsetki bankowe, podatki. Płatności takiego typu nie są traktowane jako [dług](debt-and-calendar.md): nie wchodzą do długu partnera, nie są dopasowywane do dokumentów i nie są pokazywane w formularzach dopasowania (zobacz [Płatności przychodzące](incoming-payments.md), [Płatności wychodzące](outgoing-payments.md)).
 
 [Bazy alokacji kosztów](bill-cost.md) do rozdziału kosztów usług ustawia się na towarach usługowych, a szablony wydruku konfiguruje się per typ dokumentu (zobacz [Raporty i drukowanie](reports-and-printing.md)).
 
@@ -36,7 +38,7 @@ Typy płatności dodatkowo mają flagę **„Płatność wewnętrzna” (Interna
 
 Warunki płatności przechowują liczbę **dni**; przypisane do partnera (osobno dla sprzedaży i zakupów) i kopiowane na dokumenty, sterują:
 
-- obliczaniem daty **„Zapłać do” (Pay before)**;
+- obliczaniem daty **„Termin płatności”**;
 - generowaniem [kalendarza płatności](debt-and-calendar.md);
 - kontrolą przeterminowań.
 

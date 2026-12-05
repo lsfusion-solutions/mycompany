@@ -112,7 +112,7 @@ Reguły walidacji odpowiadają regułom dla korekt faktur zakupu (zgodność kli
 
 ### Jak utworzyć notę uznaniową
 
-Na karcie faktury źródłowej akcja **„Zwrot”** (**„Return”**) pojawia się, gdy faktura zostanie przeniesiona do **„Do zapłaty”**, i pozostaje widoczna w każdym późniejszym statusie — łącznie z **„Zapłacono”** oraz **„Anulowano”** (bazowa flaga „do zapłaty” nigdy nie jest kasowana, więc anulowanie sprzedaży nie ukrywa akcji zwrotu). Akcja jest ukryta tylko wtedy, gdy faktura jest jeszcze w statusie **„Projekt”**, i nie jest dostępna z zaznaczenia na liście — trzeba otworzyć samą fakturę. Kliknij akcję, aby utworzyć nową fakturę zakupu:
+Na karcie faktury źródłowej akcja **„Zwrot”** (**„Return”**) pojawia się, gdy faktura zostanie przeniesiona do **„Do zapłaty”**, i pozostaje widoczna w każdym późniejszym statusie — łącznie z **„Opłacono”** oraz **„Anulowano”** (bazowa flaga „do zapłaty” nigdy nie jest kasowana, więc anulowanie sprzedaży nie ukrywa akcji zwrotu). Akcja jest ukryta tylko wtedy, gdy faktura jest jeszcze w statusie **„Projekt”**, i nie jest dostępna z zaznaczenia na liście — trzeba otworzyć samą fakturę. Kliknij akcję, aby utworzyć nową fakturę zakupu:
 
 - typu faktury zakupu powiązanego z typem faktury (przez ustawienie **„Typ zwrotu”** (**„Return type”**) na typie faktury);
 - z klientem w roli dostawcy;
@@ -122,7 +122,7 @@ Każda linia noty uznaniowej zachowuje odwołanie do linii faktury źródłowej,
 
 ### Cykl życia
 
-Nota uznaniowa dalej podąża zwykłym cyklem życia faktury zakupu (Projekt → Do zapłaty → Zapłacono, i może zostać anulowana). Jej kwota kompensuje na saldzie klienta sprzedaż pierwotnie ujętą przez fakturę źródłową. (Ponieważ akcja zwrotu pozostaje dostępna nawet dla anulowanego źródła, notę uznaniową można wystawić także do anulowanej faktury — wówczas rejestruje ona po prostu odrębny dokument o przeciwnym kierunku.) Gdy używane jest [Magazynowanie](../inventory/inventory.md), nota uznaniowa jest powiązana z **zwrotnym** typem przyjęcia, dzięki czemu może przyjąć zwrócone towary z powrotem na stan.
+Nota uznaniowa dalej podąża zwykłym cyklem życia faktury zakupu (Projekt → Do zapłaty → Opłacono, i może zostać anulowana). Jej kwota kompensuje na saldzie klienta sprzedaż pierwotnie ujętą przez fakturę źródłową. (Ponieważ akcja zwrotu pozostaje dostępna nawet dla anulowanego źródła, notę uznaniową można wystawić także do anulowanej faktury — wówczas rejestruje ona po prostu odrębny dokument o przeciwnym kierunku.) Gdy używane jest [Magazynowanie](../inventory/inventory.md), nota uznaniowa jest powiązana z **zwrotnym** typem przyjęcia, dzięki czemu może przyjąć zwrócone towary z powrotem na stan.
 
 Poza standardową notą uznaniową moduł dostarcza typ **detalicznej noty uznaniowej** (dla zwrotów przy kasie), który może automatycznie utworzyć odpowiednie przyjęcie.
 
@@ -134,7 +134,7 @@ Kliknięcie komórki **„Returned”** (zwrócone) w linii faktury otwiera okno
 
 ### Jak utworzyć zwrot
 
-Na karcie faktury zakupu źródłowej akcja **„Zwrot”** (**„Return”**) pojawia się, gdy faktura zakupu zostanie przeniesiona do **„Do zapłaty”**, i pozostaje widoczna w każdym późniejszym statusie — łącznie z **„Zapłacono”** oraz **„Anulowano”** (bazowa flaga „do zapłaty” nigdy nie jest kasowana, więc anulowanie zakupu nie ukrywa akcji zwrotu). Akcja jest ukryta tylko wtedy, gdy faktura zakupu jest jeszcze w statusie **„Projekt”**, i nie jest dostępna z zaznaczenia na liście — trzeba otworzyć samą fakturę zakupu. Kliknij akcję, aby utworzyć nową fakturę:
+Na karcie faktury zakupu źródłowej akcja **„Zwrot”** (**„Return”**) pojawia się, gdy faktura zakupu zostanie przeniesiona do **„Do zapłaty”**, i pozostaje widoczna w każdym późniejszym statusie — łącznie z **„Opłacono”** oraz **„Anulowano”** (bazowa flaga „do zapłaty” nigdy nie jest kasowana, więc anulowanie zakupu nie ukrywa akcji zwrotu). Akcja jest ukryta tylko wtedy, gdy faktura zakupu jest jeszcze w statusie **„Projekt”**, i nie jest dostępna z zaznaczenia na liście — trzeba otworzyć samą fakturę zakupu. Kliknij akcję, aby utworzyć nową fakturę:
 
 - typu faktury powiązanego z typem faktury zakupu (przez ustawienie **„Typ zwrotu”** (**„Return type”**) na typie faktury zakupu);
 - z dostawcą w roli klienta;
@@ -144,7 +144,7 @@ Każda linia zwrotu zachowuje odwołanie do linii faktury zakupu źródłowej. D
 
 ### Cykl życia
 
-Zwrot dalej podąża zwykłym cyklem życia faktury (Projekt → Do zapłaty → Zapłacono, i może zostać anulowany). Jego kwota kompensuje na saldzie dostawcy zakup pierwotnie ujęty przez fakturę zakupu źródłową. Gdy używane jest [Magazynowanie](../inventory/inventory.md), zwrot jest powiązany z **zwrotnym** typem wydania, dzięki czemu może wydać zwrócone towary ze stanu.
+Zwrot dalej podąża zwykłym cyklem życia faktury (Projekt → Do zapłaty → Opłacono, i może zostać anulowany). Jego kwota kompensuje na saldzie dostawcy zakup pierwotnie ujęty przez fakturę zakupu źródłową. Gdy używane jest [Magazynowanie](../inventory/inventory.md), zwrot jest powiązany z **zwrotnym** typem wydania, dzięki czemu może wydać zwrócone towary ze stanu.
 
 ## Który mechanizm wybrać
 

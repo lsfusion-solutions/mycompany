@@ -37,6 +37,8 @@ namePartner 'Partner' (Contract p) = name(partner(p)) IN id;
 
 countContract (Company c, Partner p) = GROUP SUM 1 IF company(Contract ct) = c AND partner(ct) = p;
 countContract (Partner p) = GROUP SUM 1 IF partner(Contract ct) = p;
+// the contract of a partner with a company, when it is the only one
+singleContract (Company c, Partner p) = (GROUP MAX Contract ct IF company(ct) = c AND partner(ct) = p) IF countContract(c, p) = 1;
 
 text 'Text' = DATA RICHTEXT (Contract); 
 
@@ -125,8 +127,8 @@ META defineDocContract(doc, obj, property, container)
         CHECKED BY contract[###doc]
         MESSAGE 'The partner of the document does not match the partner of the contract';
     
-    WHEN LOCAL FORMS doc (CHANGED(company(###doc i)) OR CHANGED(property(i))) AND contract(i) = PREV(contract(i)) DO
-        contract(i) <- NULL;  
+    WHEN LOCAL CHANGED(company(###doc i)) AND NOT company(i) = company(contract(i)) DO contract(i) <- NULL;
+    WHEN LOCAL CHANGED(property(###doc i)) AND NOT property(i) = partner(contract(i)) DO contract(i) <- NULL;
     
     EXTEND FORM doc
         PROPERTIES(obj) READONLYIF readonly(obj) descriptionContract SHOWIF countContract(company(obj), property(obj))

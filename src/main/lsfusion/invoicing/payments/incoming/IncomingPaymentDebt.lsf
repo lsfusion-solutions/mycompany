@@ -6,6 +6,14 @@ NAMESPACE Invoicing;
 
 skipDebt = ABSTRACT BOOLEAN (IncomingPayment);
 
+// the payments of a type that is no settlement with partners (bank fees, interest) are no debts
+skipDebt 'Not a partner settlement' = DATA BOOLEAN (IncomingPaymentType);
+skipDebt (IncomingPayment p) += skipDebt(type(p));
+
+EXTEND FORM incomingPaymentType
+    PROPERTIES(o) skipDebt
+;
+
 // extend
 EXTEND CLASS IncomingPayment : IncomingDebt;
 type (IncomingPayment p) += nameType(p);
@@ -25,6 +33,10 @@ sourceAmount (IncomingPayment p) += amount(p);
 // pay
 pay 'Match' ABSTRACT LIST (IncomingPayment, OutgoingDebt) CHANGEMOUSE 'DBLCLK'; 
 pay (IncomingPayment p, OutgoingDebt d) +{
+    // a payment without a partner takes the partner and the contract of the debt it is matched to, which puts its amount into
+    // the currency of the debt
+    IF NOT partner(p) THEN partner(p) <- partner(d);
+    IF NOT contract(p) THEN contract(p) <- contract(d);
     paid(p, d) <- left(p, d) (+) paid(p, d);
 }
 
@@ -59,7 +71,7 @@ DESIGN incomingPayment {
 // auto set paid
 WHEN (SETCHANGED(reference(IncomingPayment p)) OR SETCHANGED(partner(p)) OR SET(active(p))) AND 
      isISubstring(reference(p), number(OutgoingDebt d)) AND 
-     canBePaid(p, d) DO
+     canBePaid(p, d) AND NOT CHANGED(paid(p, d)) DO
     paid(p, d) <- left(p, d);
     
 countIncomingPayment (OutgoingDebt d) = GROUP SUM 1 IF paid(IncomingPayment p, d) AND active(p);
@@ -71,5 +83,5 @@ EXTEND FORM incomingPayments
     PROPERTIES(p) READONLY AFTER amount(p) paid BACKGROUND backgroundPaid(p), countPaid
 
     FILTERGROUP notMatched
-        FILTER 'Not matched' left(p)
+        FILTER 'Not matched' left(p) AND NOT skipDebt(p)
 ;

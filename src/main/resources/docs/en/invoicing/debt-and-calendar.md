@@ -12,6 +12,7 @@ In "Invoicing", documents and payments are all treated as **debt entries** with 
 Points worth understanding:
 
 - a **Canceled** document is excluded from every debt calculation;
+- a payment whose type is flagged as **Not a partner settlement** (see [settings](settings.md)) is not a debt entry and is not included in any figure;
 - **Overdue debt** is the part of the debt whose **Pay before** date is already in the past;
 - matching only affects the document-level **Left**/**Paid** figures; the partner total already reflects the document from the moment it is entered.
 
@@ -24,6 +25,8 @@ The dedicated views **Partner debts** and **Contract debts** list each debt entr
 3. Once matched, the document's remaining amount (**Left**) decreases; when it reaches zero the document is marked **Paid**.
 
 If the payment is matched with several documents, the remaining amount decreases for each document by the corresponding amount.
+
+Only documents of the same partner and company whose debt is kept in the same currency can be matched. Many payments at once are convenient to match in the mass matching form — also automatically, with the **“Match by amount”** button (see [Incoming payments](incoming-payments.md) and [Outgoing payments](outgoing-payments.md)).
 
 ## Payment calendar
 

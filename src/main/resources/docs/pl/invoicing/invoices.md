@@ -31,9 +31,9 @@ W zależności od ustawień faktura może być:
 - **Datę** i **Numer**;
 - **Datę dostawy** oraz **Datę realizacji** (jeśli używana);
 - **Klienta** — [partnera](../masterdata/partners.md);
-- **Kontrakt** (jeśli używany);
+- **Umowa** (jeśli używana);
 - **Lokalizację** / adres dostawy (jeśli używane jest [Magazynowanie](../inventory/inventory.md));
-- **Warunki płatności** oraz obliczoną datę **Zapłać do**;
+- **Warunki płatności** oraz obliczoną datę **Termin płatności**;
 - **Walutę** — domyślnie z typu faktury; kurs zasila kwotę bazową w walucie;
 - **Nasz przedstawiciel** (domyślnie bieżący użytkownik) oraz **Kod wewnętrzny klienta**;
 - **Notatkę**.
@@ -62,11 +62,11 @@ Lista faktur pokazuje dodatkowo kolumny **Rozliczono zaliczkę** oraz **Do zafak
 
 ### Statusy
 
-Faktura przechodzi przez **„Projekt” → „Do zapłaty” → „Zapłacono”** i może zostać **anulowana** ze statusu „Do zapłaty” lub „Zapłacono” (zaimplementowane jako kumulacyjne flagi, więc pokazywany status to najwyższy osiągnięty):
+Faktura przechodzi przez **„Projekt” → „Do zapłaty” → „Opłacono”** i może zostać **anulowana** ze statusu „Do zapłaty” lub „Opłacono” (zaimplementowane jako kumulacyjne flagi, więc pokazywany status to najwyższy osiągnięty):
 
 - w statusie **„Projekt”** można zmieniać nagłówek i linie. Akcja **„Oznacz jako Do zrobienia”** (widoczna tylko w statusie Projekt) przenosi fakturę do statusu **„Do zapłaty”**;
 - w statusie **„Do zapłaty”** dokument jest potwierdzony do dalszych działań — drukowania, tworzenia wydania, rejestracji płatności. Tylko z tego statusu dostępna jest akcja **„Rejestruj płatność”**;
-- w statusie **„Zapłacono”** dokument jest uznawany za rozliczony. Akcja **„Oznacz jako Zapłacone”** ustawia go ręcznie, a jest on także **ustawiany automatycznie**, gdy dopasowane płatności w pełni pokryją fakturę;
+- w statusie **„Opłacono”** dokument jest uznawany za rozliczony. Przełącznik **„Opłacono”** w grupie statusów ustawia go ręcznie, a jest on także **ustawiany automatycznie**, gdy dopasowane płatności w pełni pokryją fakturę;
 - **„Anuluj”** wyklucza dokument z procesu i rozliczeń (dostępne w każdym statusie z wyjątkiem Projekt/Anulowano).
 
 Akcje **„Oznacz jako Do zrobienia”** i **„Anuluj”** są także dostępne jako operacje grupowe na liście faktur.
@@ -88,7 +88,7 @@ Wskazówka praktyczna: jeśli wydanie jest tworzone automatycznie z faktury, naj
 
 Faktura może być powiązana z [płatnościami przychodzącymi](incoming-payments.md). [Dług](debt-and-calendar.md) jest obliczany na podstawie dopasowanych płatności.
 
-Karta zawiera blok **Dopasowanie płatności** z podlistami **Rozliczone** oraz **Dostępne**; dwuklik na dostępnej płatności (lub akcja **„Rozlicz”**) rozlicza ją z fakturą. Jeśli kwota płatności jest mniejsza niż kwota faktury, jest to **płatność częściowa**, a dług pozostaje do czasu pełnego rozliczenia; po pełnym pokryciu faktura automatycznie przechodzi do statusu **„Zapłacono”**. Lista faktur pokazuje kolumnę **Opłacono** oraz filtry **Nieopłacone** / **Opłacone** / **Częściowo opłacone**.
+Karta zawiera blok **Dopasowanie płatności** z podlistami **Rozliczone** oraz **Dostępne**; dwuklik na dostępnej płatności (lub akcja **„Rozlicz”**) rozlicza ją z fakturą. Jeśli kwota płatności jest mniejsza niż kwota faktury, jest to **płatność częściowa**, a dług pozostaje do czasu pełnego rozliczenia; po pełnym pokryciu faktura automatycznie przechodzi do statusu **„Opłacono”**. Lista faktur pokazuje kolumnę **Opłacono** oraz filtry **Nieopłacone** / **Opłacone** / **Częściowo opłacone**.
 
 ### Szybka płatność z faktury
 

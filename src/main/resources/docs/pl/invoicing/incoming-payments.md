@@ -17,7 +17,7 @@ Otwórz: **„Fakturowanie” → „Operacje” → „Płatności przychodząc
 ## Tworzenie płatności przychodzącej
 
 1. Otwórz listę **„Płatności przychodzące”**.
-2. Kliknij **„Utwórz”**.
+2. Kliknij **„Dodaj”**.
 3. Uzupełnij wymagane pola (patrz niżej).
 4. W razie potrzeby wykonaj **dopasowanie płatności** z dokumentami.
 5. Zapisz dokument.
@@ -51,7 +51,7 @@ Ważne o statusach:
 - akcja **„Rejestruj płatność”** jest dostępna tylko wtedy, gdy faktura ma status **„Do zapłaty”**;
 - utworzona płatność przychodząca jest tworzona w statusie **„Wykonano”** (tzn. rejestruje fakt wpływu środków).
 
-Płatność przychodząca utworzona ręcznie zaczyna w statusie **„Projekt”**; użyj akcji **„Oznacz jako Wykonano”**, aby ją zaksięgować. Płatności przychodzące nie mają osobnego etapu „Do zapłaty” — przebieg to **„Projekt” → „Wykonano” → „Anulowano”**.
+Płatność przychodząca utworzona ręcznie zaczyna w statusie **„Projekt”**; użyj akcji **„Zatwierdź”**, aby ją zaksięgować. Płatności przychodzące nie mają osobnego etapu „Do zapłaty” — przebieg to **„Projekt” → „Wykonano” → „Anulowano”**.
 
 ## Pola główne
 
@@ -65,12 +65,15 @@ Dokładny zestaw pól zależy od konfiguracji, ale typowa płatność przychodz�
 - **Konto/kasa partnera** (jeśli używane) — dane [partnera](../masterdata/partners.md).
 - **Firma** — organizacja przyjmująca środki.
 - **Konto/kasa firmy** — gdzie przyjęto środki (konto bankowe lub kasa).
+- **Umowa** — [umowa](../masterdata/contracts.md) z partnerem; pole jest widoczne, gdy partner ma umowy z firmą płatności (zobacz „Umowa w płatności” niżej).
 - **Waluta** — wynika z konta firmy lub typu płatności.
 - **Konto analityczne** (pozycja przepływów pieniężnych) — konto analityczne dozwolone dla wybranego typu płatności.
 - **Notatka** — dowolny komentarz.
-- **Podstawa** — krótki opis (np. numer dokumentu płatnika). Jeśli zawiera numer dokumentu, system **automatycznie dopasowuje** płatność do tego długu (zobacz niżej).
+- **Odnośnik wewnętrzny** — krótki opis (np. numer dokumentu płatnika). Jeśli zawiera numer dokumentu, system **automatycznie dopasowuje** płatność do tego długu (zobacz niżej).
 
 Wbudowane typy płatności obejmują typowe przypadki — płatność klienta (bank/kasa), zwrot od dostawcy (bank/kasa), przelew wewnętrzny oraz saldo początkowe. Typ oznaczony jako **Płatność wewnętrzna** wymaga, aby partnerem była jedna z Twoich własnych firm.
+
+Typ oznaczony jako **Nie jest rozliczeniem z partnerem** jest przeznaczony dla wpływów, które nie są rozliczeniami z partnerami (np. odsetki bankowe). Płatności takiego typu nie są traktowane jako [dług](debt-and-calendar.md): nie wchodzą do długu partnera, nie są dopasowywane do dokumentów i nie są pokazywane przez filtr **„Nierozliczone”**. Flagę ustawia się w karcie typu płatności (zobacz [Ustawienia i katalogi](settings.md)).
 
 ### Uwagi dotyczące wyboru kont/kas
 
@@ -80,6 +83,16 @@ Typ płatności może ograniczać dostępne opcje:
 - dla innych dostępna jest tylko **kasa**.
 
 Jeśli wybierzesz konto/kasę niezgodną z typem płatności, system może nie pozwolić na zapis dokumentu.
+
+### Umowa w płatności
+
+Jeśli partner ma [umowy](../masterdata/contracts.md) z firmą płatności, w bloku **„Inne informacje”** widoczne jest pole **„Umowa”**. W wielu przypadkach jest ono wypełniane automatycznie:
+
+- nowa płatność zapisana bez umowy otrzymuje umowę partnera z tą firmą, jeśli jest to **jedyna** taka umowa (dla typów oznaczonych jako **Płatność wewnętrzna** umowa nie jest podstawiana);
+- płatność utworzona z faktury akcją **„Rejestruj płatność”** otrzymuje umowę faktury;
+- jeśli w płatności nie wskazano umowy, akcja **„Rozlicz”** podstawia umowę dokumentu, z którym płatność jest rozliczana.
+
+Jeśli po zmianie partnera lub firmy wybrana umowa już do nich nie pasuje, pole jest czyszczone — wybierz odpowiednią umowę ponownie.
 
 ## Dopasowanie płatności i zamykanie długu
 
@@ -91,7 +104,7 @@ W karcie płatności jest sekcja **„Dopasowanie płatności”** z:
 - **Dostępne** — dokumenty, które można opłacić tą płatnością (dla płatności przychodzącej są to [faktury](invoices.md) klientów);
 - akcją **Rozlicz** — powiązanie kwoty z wybranym dokumentem.
 
-Dopasowanie jest dozwolone tylko między dokumentami **tego samego partnera i firmy**.
+Dopasowanie jest dozwolone tylko między dokumentami **tego samego partnera i firmy**, których dług jest prowadzony **w tej samej walucie**. Waluta długu to waluta [umowy](../masterdata/contracts.md) lub partnera, jeśli jest u nich ustawiona, w przeciwnym razie waluta domyślna (a jeśli przeliczanie długu na nią wyłączono w [ustawieniach](settings.md) — waluta samego dokumentu).
 
 ### Jak rozliczyć płatność
 
@@ -101,7 +114,7 @@ Dopasowanie jest dozwolone tylko między dokumentami **tego samego partnera i fi
 4. Kliknij **„Rozlicz”** (albo po prostu dwuklik na wierszu).
 5. Sprawdź, czy w **„Rozliczone”** pojawiła się pozycja z rozliczoną kwotą.
 
-Wskazówka: jeśli w polu **Podstawa** wpiszesz numer faktury, płatność dopasuje się do tej faktury automatycznie — bez ręcznego kroku.
+Wskazówka: jeśli w polu **Odnośnik wewnętrzny** wpiszesz numer faktury, płatność dopasuje się do tej faktury automatycznie — bez ręcznego kroku. Kwoty, którą w tym samym zapisie wprowadzono dla tej faktury ręcznie, automatyczne dopasowanie nie zmienia.
 
 ### Płatność częściowa
 
@@ -119,13 +132,45 @@ Jeśli [partner](../masterdata/partners.md) opłacił jednocześnie kilka dokume
 
 Jeśli kwota płatności jest większa niż kwota rozliczona, pozostała część pozostaje **nierozliczona** i może zostać zastosowana do późniejszych dokumentów tego samego [partnera](../masterdata/partners.md). (Przedpłaty, które muszą zostać rozliczone z konkretną przyszłą sprzedażą, obsługuje się za pomocą **faktur zaliczkowych**, a nie samej płatności — zobacz [Faktury](invoices.md).)
 
+## Dopasowanie wielu płatności naraz
+
+Gdy trzeba rozliczyć wiele płatności naraz (np. wszystkie płatności z dnia lub miesiąca), wygodniej jest nie otwierać każdej karty, lecz pracować w formularzu **„Dopasowanie płatności przychodzących”**. Aby go otworzyć, na liście **„Płatności przychodzące”** przejdź do zakładki **„Akcje”** i kliknij **„Dopasowanie płatności”**.
+
+Struktura formularza:
+
+- u góry — **„Zakres dat”**: wybór płatności według daty (pusty zakres oznacza wszystkie daty);
+- górna tabela zawiera płatności w statusie **„Wykonano”**: data, numer, **„Partner”**, **„Umowa”**, kwota i waluta płatności, **„Opłacono”**, **„Pozostało”** z walutą długu, **„Notatka”** i **„Odnośnik wewnętrzny”**. Filtr **„Nierozliczone”** jest domyślnie włączony i pozostawia płatności z nierozliczoną pozostałością; **„Edytuj”** otwiera kartę płatności;
+- na dole po lewej — **„Dostępne”**: dokumenty, z którymi można rozliczyć wybraną płatność, z datą **„Termin płatności”**, kwotą i kwotą pozostałą (**„Pozostało”**); pierwsze są dokumenty z najwcześniejszym terminem płatności;
+- na dole po prawej — **„Rozliczone”**: dokumenty, z którymi wybrana płatność jest już rozliczona; kwotę w kolumnie **„Opłacono”** można poprawić ręcznie.
+
+Jak rozliczyć płatności:
+
+1. Wybierz płatność w górnej tabeli.
+2. Na liście **„Dostępne”** wybierz dokument i kliknij **„Rozlicz”** (albo dwukrotnie kliknij wiersz) — z dokumentem rozliczana jest jego kwota pozostała, ale nie więcej niż nierozliczona pozostałość płatności.
+3. Powtórz dla innych dokumentów i płatności.
+4. Kliknij **„Zapisz”**. Dopóki formularz nie został zapisany, wszystkie zmiany można cofnąć przyciskiem **„Anuluj”**.
+
+### Płatność bez partnera
+
+Partnera i umowę płatności można wskazać bezpośrednio w wierszu górnej tabeli. Dopóki partner nie jest wskazany (np. płatnik nie został jeszcze ustalony), lista **„Dostępne”** pokazuje otwarte dokumenty **wszystkich partnerów** firmy płatności w tej samej walucie długu. Akcja **„Rozlicz”** podstawia do takiej płatności partnera i umowę wybranego dokumentu.
+
+### Rozlicz według kwoty
+
+Przycisk **„Rozlicz według kwoty”** rozlicza naraz wszystkie płatności pokazane w górnej tabeli (z uwzględnieniem zakresu dat i filtrów): dla każdej płatności wyszukiwany jest otwarty dokument tego samego partnera, którego kwota pozostała jest **dokładnie równa** nierozliczonej pozostałości płatności.
+
+- Jeśli pasuje kilka dokumentów, wybierany jest dokument z najwcześniejszym terminem płatności (**„Termin płatności”**; gdy termin nie jest ustawiony, zamiast niego brana jest data dokumentu).
+- Jeśli kilka płatności jednego partnera ma tę samą kwotę, jedno kliknięcie rozlicza najwcześniejszą z nich; kliknij przycisk ponownie — następna płatność zostanie rozliczona z następnym dokumentem o tej kwocie.
+- Płatności bez partnera oraz płatności, dla których nie ma dokumentu o tej samej kwocie, pozostają nierozliczone — rozlicz je ręcznie.
+
 ## Powiązanie z płatnością wychodzącą
 
 Jeśli typ płatności ma powiązany typ wychodzący, zaksięgowana płatność przychodząca pokazuje akcję **„Utwórz płatność wychodzącą”** (lub tworzy ją automatycznie, gdy typ ma ustawione **Automatycznie utwórz płatność wychodzącą**). Obsługuje to przelewy wewnętrzne między Twoimi własnymi kontami — przychodzący „wpływ przelewu” w parze z wychodzącym „wypływem przelewu”.
 
 ## Wyszukiwanie płatności „nierozliczonych”
 
-Lista płatności przychodzących ma filtr **„Nierozliczone”** — pomaga szybko znaleźć płatności, które nie są jeszcze powiązane z dokumentami i dlatego nie zamykają kwoty pozostałej żadnego konkretnego dokumentu. (Taka płatność i tak wpływa na ogólne saldo partnera.)
+Lista płatności przychodzących ma filtr **„Nierozliczone”** — pomaga szybko znaleźć płatności, które nie są jeszcze powiązane z dokumentami i dlatego nie zamykają kwoty pozostałej żadnego konkretnego dokumentu. (Taka płatność i tak wpływa na ogólne saldo partnera.) Płatności typów oznaczonych jako **Nie jest rozliczeniem z partnerem** nie są pokazywane przez ten filtr.
+
+Znalezione płatności wygodnie jest rozliczać w formularzu dopasowania wielu płatności (zobacz sekcję „Dopasowanie wielu płatności naraz” powyżej).
 
 ## Drukowanie
 
@@ -143,7 +188,9 @@ Sprawdź:
 
 1. Czy wykonano **dopasowanie płatności** z dokumentami.
 2. Czy wybrano właściwego partnera i firmę.
-3. Czy dokument jest w statusie Anulowan (jeśli anulowanie jest używane w Twojej konfiguracji).
+3. Czy dokument jest w statusie Anulowano (jeśli anulowanie jest używane w Twojej konfiguracji).
+4. Czy typ płatności nie jest oznaczony jako **Nie jest rozliczeniem z partnerem** — takie płatności nie uczestniczą w długu.
+5. Czy waluta długu płatności i dokumentu jest ta sama — dokumenty w innej walucie nie są pokazywane na liście **„Dostępne”**.
 
 ### Nie można wybrać konta/kasy
 

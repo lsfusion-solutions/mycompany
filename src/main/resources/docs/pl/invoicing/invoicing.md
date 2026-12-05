@@ -131,7 +131,7 @@ Wiele dokumentów w „Fakturowaniu” ma typowy cykl życia:
 
 - **„Projekt”** — dokument można swobodnie edytować;
 - **„Do zapłaty”** — dokument jest potwierdzony do dalszych działań (drukowanie, tworzenie dokumentów powiązanych, dopasowanie płatności);
-- **„Zapłacono”** — dokument jest w pełni opłacony (na karcie faktury/faktury zakupu akcja przenosząca dokument do tego stanu nazywa się **„Oznacz jako Zapłacone”**); odpowiedni końcowy status na samych płatnościach to **„Wykonano”**;
+- **„Opłacono”** — dokument jest w pełni opłacony (na karcie faktury/faktury zakupu ustawia go ręcznie przełącznik **„Opłacono”** w grupie statusów); odpowiedni końcowy status na samych płatnościach to **„Wykonano”**;
 - **„Anulowano”** — dokument jest wyłączony z rozliczeń/procesów.
 
 Dokładne zachowanie zależy od konfiguracji. Zasadniczo im „wyższy” status, tym więcej ograniczeń w zmianie pól i linii.
@@ -149,7 +149,7 @@ Dokładne zachowanie zależy od konfiguracji. Zasadniczo im „wyższy” status
 Zwykle trzeba:
 
 1. Upewnić się, że płatność jest **rozliczona** z dokumentami (faktury zakupu/faktury).
-2. Sprawdzić statusy dokumentu i płatności (nie mogą być Anulowan).
+2. Sprawdzić statusy dokumentu i płatności (nie mogą być Anulowano).
 3. Sprawdzić walutę i kwoty (płatność częściowa, nadpłata).
 
 Zobacz: [Płatności](payments.md), [Płatności przychodzące](incoming-payments.md), [Płatności wychodzące](outgoing-payments.md), [Dług i kalendarz płatności](debt-and-calendar.md).

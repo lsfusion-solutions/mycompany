@@ -32,6 +32,8 @@ Alongside the Settings form, the **Configuration** group contains these director
 
 Payment types additionally carry an **Internal payment** flag and an **allowed account types** setting (cash / bank, at least one required).
 
+The **Not a partner settlement** flag on the payment type card marks the types whose payments are not settlements with partners — for example, bank fees and interest, taxes. Payments of such a type are not treated as [debt](debt-and-calendar.md): they are not included in the partner's debt, cannot be matched with documents and are not shown in the matching forms (see [Incoming payments](incoming-payments.md), [Outgoing payments](outgoing-payments.md)).
+
 [Cost allocation bases](bill-cost.md) for distributing service costs are set on the service items, and print templates are configured per document type (see [Reports and printing](reports-and-printing.md)).
 
 ## Payment terms

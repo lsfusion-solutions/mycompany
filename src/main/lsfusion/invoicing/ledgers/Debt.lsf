@@ -46,6 +46,11 @@ currentRate1 (Debt d) = rate1(d, currentDate());
 
 amount '{Amount}' (Debt d) = NUMERIC[14,2](sourceAmount(d) * rate1(d)) MATERIALIZED;
 
+// the currency of the amount: the settlement currency, or the source one when the debt is not converted; stored, since the debts
+// are compared by it when they are matched
+amountCurrency (Debt d) = OVERRIDE currency(d), sourceCurrency(d), defaultCurrency() IF d IS Debt MATERIALIZED;
+nameAmountCurrency 'Currency' (Debt d) = name(amountCurrency(d));
+
 class 'Type' (Debt d) = className(d) IF d IS Debt CHARWIDTH 15;
 
 type 'Type' = ABSTRACT ISTRING[100] (Debt) CHARWIDTH 20 MATERIALIZED;
@@ -73,8 +78,10 @@ WHEN CHANGED(amount(OutgoingDebt od)) AND amount(od) < paid(IncomingDebt id, od)
     paid(id, od) <- amount(od);
 
 skipMatched = ABSTRACT BOOLEAN (IncomingDebt, OutgoingDebt);
+// one paid amount reduces both debts, so they are matched within one currency
 canBeMatched (IncomingDebt id, OutgoingDebt od) =
-    id IS IncomingDebt AND od IS OutgoingDebt AND partner(id) = partner(od) AND company(id) = company(od) AND NOT skipMatched(id, od);
+    id IS IncomingDebt AND od IS OutgoingDebt AND partner(id) = partner(od) AND company(id) = company(od)
+        AND amountCurrency(id) = amountCurrency(od) AND NOT skipMatched(id, od);
 
 countPaid 'Number of debts' (OutgoingDebt od) = GROUP SUM 1 IF paid(IncomingDebt id, od) AND active(id) MATERIALIZED;
 countPaid 'Number of debts' (IncomingDebt id) = GROUP SUM 1 IF paid(id, OutgoingDebt od) AND active(od) MATERIALIZED;
@@ -106,6 +113,9 @@ sourceLeft (IncomingDebt id) = NUMERIC[14,2] (left(id) / currentRate1(id));
 sourceLeft (OutgoingDebt od) = NUMERIC[14,2] (left(od) / currentRate1(od)); 
 
 canBePaid (IncomingDebt id, OutgoingDebt od) = canBeMatched(id, od) AND left(id, od) > 0 AND active(id) AND active(od);
+
+// the debts pay each other off exactly
+sameAmount (IncomingDebt id, OutgoingDebt od) = canBePaid(id, od) AND left(id) = left(od);
 
 skipCheckLeft = ABSTRACT BOOLEAN (Debt);
 CONSTRAINT left(IncomingDebt id) < 0 AND amount(id) > 0 AND NOT skipCheckLeft(id) MESSAGE 'Incoming debt is posted more than the amount owed';

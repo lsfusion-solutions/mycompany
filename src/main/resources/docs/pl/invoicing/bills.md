@@ -28,10 +28,10 @@ Faktura zakupu może być używana jako:
 Lista pokazuje między innymi:
 
 - **Numer** i **Datę**;
-- **Datę dostawy** oraz **Zapłać do** (termin płatności);
+- **Datę dostawy** oraz **Termin płatności**;
 - **Dostawcę** i **Typ** faktury zakupu;
 - **Firmę** i **Warunki płatności**;
-- **Konto dostawcy** / **Konto firmy** (konta używane do rozliczeń);
+- **Konto dostawcy** / **Konto firmowe** (konta używane do rozliczeń);
 - **Kod wewnętrzny dostawcy** (kod dokumentu u dostawcy);
 - **Walutę**;
 - **Opłacono** — kwotę już pokrytą dopasowanymi płatnościami;
@@ -49,8 +49,8 @@ W nagłówku faktury zakupu zwykle uzupełnia się:
 - **Datę**, **Numer**;
 - **Datę dostawy** oraz **Datę realizacji** (jeśli używana);
 - **Dostawcę** — [partnera](../masterdata/partners.md) będącego dostawcą;
-- **Kontrakt** (jeśli używany);
-- **Konto dostawcy** / **Konto firmy** — konta rozliczeniowe. Konto dostawcy musi należeć do wybranego dostawcy, a konto firmy — do firmy;
+- **Umowa** (jeśli używana);
+- **Konto dostawcy** / **Konto firmowe** — konta rozliczeniowe. Konto dostawcy musi należeć do wybranego dostawcy, a konto firmy — do firmy;
 - **Warunki płatności** (jeśli używane);
 - **Walutę** — domyślnie z typu faktury zakupu; kurs zasila kwotę bazową w walucie;
 - **Kod wewnętrzny dostawcy** — własny kod dokumentu u dostawcy, przydatny do wyszukiwania;
@@ -61,7 +61,7 @@ Karta ma także zakładki **Komentarze** i **Pliki** (`Plik faktury zakupu`) do 
 
 #### Warunki płatności
 
-**Warunki płatności** niosą liczbę **Dni**; po ich wybraniu system oblicza datę **Zapłać do** (`data + dni`) i zapisuje ją w dokumencie. Zapisana data następnie:
+**Warunki płatności** niosą liczbę **Dni**; po ich wybraniu system oblicza datę **Termin płatności** (`data + dni`) i zapisuje ją w dokumencie. Zapisana data następnie:
 
 - zasila **kalendarz płatności**;
 - określa, czy dokument jest **przeterminowany**.
@@ -127,14 +127,14 @@ Faktura zakupu przechodzi przez statusy:
 
 - **„Projekt”**;
 - **„Do zapłaty”**;
-- **„Zapłacono”**;
+- **„Opłacono”**;
 - **„Anulowano”**.
 
 Statusy wpływają na możliwość edycji oraz dostępność wydruków. Wewnętrznie są to kumulacyjne flagi, a nie jedno pole, więc pokazywany status to „najwyższy” osiągnięty.
 
 - w statusie **„Projekt”** można swobodnie zmieniać nagłówek i linie. Akcja **„Oznacz jako Do zrobienia”** (widoczna tylko w statusie Projekt) przenosi fakturę zakupu do statusu **„Do zapłaty”**;
-- w statusie **„Do zapłaty”** dokument jest potwierdzony do dalszych działań (rejestracja płatności, drukowanie, korekty). Akcja **„Oznacz jako Zapłacone”** go zamyka;
-- w statusie **„Zapłacono”** faktura zakupu jest uznawana za rozliczoną. Status ten jest także **ustawiany automatycznie**, gdy dopasowane płatności w pełni pokryją fakturę zakupu;
+- w statusie **„Do zapłaty”** dokument jest potwierdzony do dalszych działań (rejestracja płatności, drukowanie, korekty). Przełącznik **„Opłacono”** w grupie statusów go zamyka;
+- w statusie **„Opłacono”** faktura zakupu jest uznawana za rozliczoną. Status ten jest także **ustawiany automatycznie**, gdy dopasowane płatności w pełni pokryją fakturę zakupu;
 - **„Anuluj”** wyłącza fakturę zakupu z rozliczeń i długu. Anulowanie jest dostępne w każdym statusie z wyjątkiem Projekt/Anulowano.
 
 Możesz również bezpośrednio przełączać te flagi przyciskami w grupie statusów oraz zablokować dokument przed edycją ręcznym przełącznikiem blokady na karcie.
@@ -150,7 +150,7 @@ Faktura zakupu może być powiązana z [płatnościami wychodzącymi](outgoing-p
 - opłacono;
 - dług.
 
-Karta zawiera blok **Dopasowanie płatności** z dwiema podlistami — płatności **Rozliczone** oraz **Dostępne**. Dwuklik na dostępnej płatności (lub akcja **„Rozlicz”**) rozlicza ją z fakturą zakupu; rozliczona kwota zmniejsza pozostały dług, a gdy faktura zostanie w pełni pokryta, jej status automatycznie zmienia się na **„Zapłacono”**. Dopasowanie jest możliwe tylko między dokumentami tego samego partnera i firmy.
+Karta zawiera blok **Dopasowanie płatności** z dwiema podlistami — płatności **Rozliczone** oraz **Dostępne**. Dwuklik na dostępnej płatności (lub akcja **„Rozlicz”**) rozlicza ją z fakturą zakupu; rozliczona kwota zmniejsza pozostały dług, a gdy faktura zostanie w pełni pokryta, jej status automatycznie zmienia się na **„Opłacono”**. Dopasowanie jest możliwe tylko między dokumentami tego samego partnera i firmy, których dług jest prowadzony w tej samej walucie.
 
 #### Szybka płatność z dokumentu
 
