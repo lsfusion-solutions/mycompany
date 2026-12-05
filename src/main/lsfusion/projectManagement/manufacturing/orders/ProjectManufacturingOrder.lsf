@@ -10,8 +10,18 @@ nameOrderType 'Manufacturing order type' (ProjectType t) = name(orderType(t));
 EXTEND FORM projectType PROPERTIES manufacturingOrderType = nameOrderType(o);
 DESIGN projectType { default { MOVE PROPERTY(manufacturingOrderType); } }
 
+project = DATA Project (ManufacturingOrderType);
+nameProject 'Project' (ManufacturingOrderType t) = name(project(t));
+EXTEND FORM manufacturingOrderType PROPERTIES(o) nameProject;
+DESIGN manufacturingOrderType { default { MOVE PROPERTY(nameProject(o)); } }
+
 project = DATA Project (ManufacturingOrder) INDEXED;
 nameProject 'Project' (ManufacturingOrder i) = name(project(i));
+WHEN LOCAL SETCHANGED(type(ManufacturingOrder o)) AND project(type(o)) AND NOT CHANGED(project(o)) DO project(o) <- project(type(o));
+
+clone (ManufacturingOrder o, ManufacturingOrder m) + {
+    project(o) <- project(m);
+}
 
 countOrders 'Manufacturing orders' (Project p) = GROUP SUM 1 IF project(ManufacturingOrder i) = p;
 

@@ -120,7 +120,7 @@ The current status is shown as a chain of stages (Waiting → Ready → In progr
 - **Work orders** — the [work orders](work-orders.md) of the order with their statuses.
 - **Comments**, **Files** (attachments), and the status **History**.
 
-When the Project Management contour is used, the card additionally shows the **Project** field and the **Time entries** tab (labor recorded on the order — see [Costing](costing.md)).
+When the Project Management contour is used, the card additionally shows the **Project** field (taken from the order [type](settings.md) by default) and the **Time entries** tab (labor recorded on the order — see [Costing](costing.md)).
 
 The header also shows the linked **Scraps** block (see [Scrap](scrap.md)) and, in the footer, the **Sales order** link when the order was created [from a sales order](sales-orders.md).
 
@@ -136,7 +136,7 @@ Note: re-running the action deletes the existing lines and generates them anew.
 
 ### Copy
 
-The **Copy** action creates a new order in the **Draft** status with the same type, item, Bill of Materials, company, materials/products locations and lines (planned quantities only). Work orders are copied as well.
+The **Copy** action creates a new order in the **Draft** status with the same type, item, Bill of Materials, company, materials/products locations, project and lines (planned quantities only). Work orders are copied as well.
 
 ### Print
 

@@ -116,7 +116,7 @@ Bieżący status jest pokazywany jako łańcuch etapów (Oczekiwanie → Gotowy 
 - **„Zlecenia produkcyjne”** — [zlecenia produkcyjne](work-orders.md) zamówienia wraz z ich statusami.
 - **„Komentarze”**, **„Pliki”** (załączniki) oraz **„Historia”** statusów.
 
-Gdy używany jest kontur zarządzania projektami, karta dodatkowo pokazuje pole **„Projekt”** oraz zakładkę wpisów czasu (robocizna rejestrowana na zamówieniu — zobacz: [Koszt wytworzenia](costing.md)).
+Gdy używany jest kontur zarządzania projektami, karta dodatkowo pokazuje pole **„Projekt”** (domyślnie z [typu](settings.md) zamówienia) oraz zakładkę wpisów czasu (robocizna rejestrowana na zamówieniu — zobacz: [Koszt wytworzenia](costing.md)).
 
 W nagłówku widoczny jest także blok powiązanych **„Odpadów”** (zobacz: [Odpad](scrap.md)), a w stopce — link do **zamówienia sprzedaży**, jeśli zamówienie zostało utworzone [z zamówienia sprzedaży](sales-orders.md).
 
@@ -132,7 +132,7 @@ Uwaga: ponowne uruchomienie akcji usuwa istniejące linie i generuje je od nowa.
 
 ### Kopiuj
 
-Akcja **„Kopiuj”** tworzy nowe zamówienie w statusie **„Projekt”** z tym samym typem, towarem, zestawieniem materiałowym, firmą, lokalizacjami materiałów/produktów i liniami (tylko ilości planowane). Zlecenia produkcyjne również są kopiowane.
+Akcja **„Kopiuj”** tworzy nowe zamówienie w statusie **„Projekt”** z tym samym typem, towarem, zestawieniem materiałowym, firmą, lokalizacjami materiałów/produktów, projektem i liniami (tylko ilości planowane). Zlecenia produkcyjne również są kopiowane.
 
 ### Drukuj
 
