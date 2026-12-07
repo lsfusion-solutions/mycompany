@@ -59,7 +59,7 @@ description 'Description' = DATA RICHTEXT (Task) CHARWIDTH 20;
 status 'Status' = DATA TaskStatus (Task);
 nameStatus 'Status' (Task t) = name(status(t)) IN id;
 @definePropertyValue(task, status, 'Status', nameStatus);
-countTasks 'Tasks' (TaskStatus s) = GROUP SUM 1 IF status(Task t) = s;
+countTasks '{Tasks}' (TaskStatus s) = GROUP SUM 1 IF status(Task t) = s;
 
 closed 'Closed' (Task t) = closed(status(t));
 opened 'Opened' (Task t) = t IS Task AND NOT closed(t);
@@ -199,8 +199,8 @@ FORM tasks '{Tasks}'
 
 @defineObjectCommentsActivity(task);
 
-@defineDocStatusChange(task, 'Task');
-@defineDocStatusChangeForm(task, t, 'Task');
+@defineDocStatusChange(task, '{Task}');
+@defineDocStatusChangeForm(task, t, '{Task}');
 
 DESIGN tasks {
     PROPERTY(tags(t)) { valueHeight = 18; }

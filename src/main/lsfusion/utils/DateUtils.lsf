@@ -8,10 +8,13 @@ secondsTimeDuration = FORMULA LONG 'abs(extract (\'epoch\' from (LOCALTIMESTAMP 
 wordsTimeDuration = FORMULA STRING 'CASE WHEN ($1) < 60 THEN ($1)||\'s\' WHEN ($1)/60 < 60 THEN ($1)/60||\'m\' WHEN ($1)/3600 < 24 THEN ($1)/3600||\'h\' WHEN ($1)/86400 < 30 THEN ($1)/86400||\'d\' WHEN ($1)/2592000 < 12 THEN ($1)/2592000||\'n\' ELSE ($1)/31536000||\'y\' END';
 wordsI18nTimeDuration (LONG s) = replace(replace(replace(replace(replace(replace(wordsTimeDuration(s), r's', '{second_fl}'), r'm', '{minute_fl}'), r'h', '{hour_fl}'), r'd', '{day_fl}'), r'n', '{month_fl}'), r'y', '{year_fl}');
 
-textTimeDuration (DATETIME dt) = CONCAT '', '{In} ' IF currentDateTime() < dt, wordsI18nTimeDuration(secondsTimeDuration(dt)), ' {ago}' IF currentDateTime() >= dt;
+// the word order depends on the language, so the bundle holds the whole pattern : {In} = 'In %s', {ago} = '%s ago'
+textTimeDuration (DATETIME dt) = replace(IF currentDateTime() < dt THEN '{In}' ELSE '{ago}', r'%s', wordsI18nTimeDuration(secondsTimeDuration(dt)));
 
 wordsDateDuration = FORMULA STRING 'CASE WHEN ($1) < 30 THEN ($1)||\'d\' WHEN ($1)/30 < 12 THEN ($1)/30||\'m\' ELSE ($1)/360||\'y\' END';
-textDateDuration (DATE d) = CONCAT '', '{In} ' IF currentDate() < d, (IF currentDate() = d THEN 'Today' ELSE wordsDateDuration(abs(daysBetweenDates(d, currentDate())))), ' {ago}' IF currentDate() > d;
+textDateDuration (DATE d) = STRING(IF currentDate() = d THEN 'Today' ELSE
+    replace(IF currentDate() < d THEN '{In}' ELSE '{ago}', r'%s',
+            replace(replace(replace(wordsDateDuration(abs(daysBetweenDates(d, currentDate()))), r'd', '{day_fl}'), r'm', '{month_fl}'), r'y', '{year_fl}')));
 
 days (INTERVAL[DATE] i) = daysBetweenDates(to(i), from(i)) + 1;
 firstDayOfYear (DATE date) = [ FORMULA DATE PG '(date_trunc(\'YEAR\', $1)::date)', MS 'DATEADD(year, DATEDIFF(year, 0, $1), 0)'](date AS DATE);

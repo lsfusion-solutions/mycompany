@@ -4,7 +4,7 @@ REQUIRE AssetType, Item, Time, Company, ObjectUtils, FileUtils;
 
 NAMESPACE Accounting;
 
-CLASS Asset 'Asset';
+CLASS Asset '{Asset}';
 
 readonly = ABSTRACT CASE BOOLEAN (Asset);
 
@@ -31,7 +31,7 @@ WHEN LOCAL SETCHANGED(type(Asset a)) AND usefulLifeMonths(type(a)) AND NOT CHANG
 
 depreciationEndDate 'Depreciation end date' (Asset a) = sumMonth(depreciationStartDate(a), usefulLifeMonths(a) - 1);
 
-acquisitionCost 'Acquisition cost' = DATA NUMERIC[14,2] (Asset);
+acquisitionCost '{Asset_acquisition_cost}' = DATA NUMERIC[14,2] (Asset);
 salvageValue 'Salvage value' = DATA NUMERIC[14,2] (Asset);
 depreciableAmount 'Depreciable amount' (Asset a) = (acquisitionCost(a) (-) salvageValue(a));
 
@@ -39,7 +39,7 @@ monthlyDepreciation 'Monthly depreciation' (Asset a) = depreciableAmount(a) / us
 
 note 'Note' = DATA ISTRING (Asset);
 
-FORM asset 'Asset'
+FORM asset '{Asset}'
     OBJECTS a = Asset PANEL
     PROPERTIES(a) number, nameItem, nameCompany, nameType,
                   acquisitionDate, depreciationStartDate, usefulLifeMonths,
@@ -106,7 +106,7 @@ DESIGN asset {
 @defineHistoryProperty(asset, company, 'Company', nameCompany);
 @defineHistoryProperty(asset, type, 'Type', nameType);
 
-FORM assets 'Assets'
+FORM assets '{Assets}'
     OBJECTS a = Asset
     PROPERTIES(a) READONLY number, nameItem, nameCompany, nameType, 
                            acquisitionDate, depreciationStartDate, usefulLifeMonths,

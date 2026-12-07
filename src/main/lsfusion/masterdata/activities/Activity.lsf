@@ -4,7 +4,7 @@ REQUIRE Employee, ActivityType, Doc, DateUtils, Authentication;
 
 NAMESPACE MasterData;
 
-CLASS Activity 'Activity';
+CLASS Activity '{Activity}';
 
 type 'Type' = DATA ActivityType (Activity);
 nameType 'Type' (Activity a) = name(type(a));
@@ -53,7 +53,7 @@ opened 'Opened' (Activity a) = a IS Activity AND NOT done(a) MATERIALIZED INDEXE
 
 countOpenedActivity (ActivityObject o) = GROUP SUM 1 IF object(Activity a) = o AND opened(a);
 
-FORM activity 'Activity'
+FORM activity '{Activity}'
     OBJECTS a = Activity PANEL
     PROPERTIES(a) nameType, name, nameAssignedTo, attendees, nameObject,
                   dueDate, time SHOWIF time(type(a)), till SHOWIF till(type(a)),

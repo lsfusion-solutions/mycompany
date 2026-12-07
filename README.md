@@ -54,7 +54,7 @@ See the [Docker installation guide](https://mycompany-docs.lsfusion.org/administ
 
 ## 🌍 Languages
 
-The MyCompany interface is translated into **English, Polish and Russian**. It can also run in other languages (German, Spanish, French, Portuguese, Ukrainian, Chinese) using the platform's interface localization, with English fallback for untranslated application strings.
+The MyCompany interface is translated into **English, Chinese, French, German, Polish, Portuguese, Russian and Spanish**. It can also run in other languages supported by the platform (for example, Ukrainian) using the platform's interface localization, with English fallback for untranslated application strings. The built-in documentation is available in English, Polish and Russian; in other languages it opens in English.
 
 ## 🔧 Customization
 

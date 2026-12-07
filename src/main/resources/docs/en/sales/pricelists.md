@@ -42,7 +42,7 @@ The transition to “Done” is performed via the **“Mark as Done”** action 
 The pricelist card provides tools for filling in many prices at once:
 
 - a **category tree and item search** to add the needed items as lines;
-- a **“Change prices”** action that recalculates all editable prices in the pricelist using one of three modes — **“Set markups from previous prices”**, **“Set markups from price types”**, or **“Set prices from previous prices”** (optionally adjusted by a percentage in the **“Change to, %”** field);
+- a **“Change prices”** action that recalculates all editable prices in the pricelist using one of three modes — **“Set markups from previous prices”**, **“Set markups from price types”**, or **“Set prices from previous prices”** (optionally adjusted by a percentage in the **“Change by, %”** field);
 - a **“Copy”** action that creates a new pricelist from the current one.
 
 Each price column can also be compared with the item’s currently effective price.

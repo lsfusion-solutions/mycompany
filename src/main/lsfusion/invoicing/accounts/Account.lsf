@@ -4,7 +4,7 @@ REQUIRE InvoicingSettings, Partner, Currency, Icon, Employee;
 
 NAMESPACE Invoicing;
 
-CLASS ABSTRACT Account 'Account';
+CLASS ABSTRACT Account '{Account}';
 
 holder 'Account holder' = DATA Partner (Account) NONULL;
 nameAccountHolder 'Account holder' (Account a) = name(holder(a)) IN id;
@@ -30,12 +30,12 @@ name '{Name}' = ABSTRACT ISTRING (Account) CHARWIDTH 20 IN id;
 
 allowNegative 'Allow negative balance' = DATA BOOLEAN (Account);
 
-CLASS AccountType 'Account type';
+CLASS AccountType '{Account_type}';
 
 name '{First_name}' (AccountType o) = caption(o) IF o IS AccountType CHARWIDTH 15;
 
 type  = ABSTRACT CASE AccountType (Account);
-nameType 'Account type' (Account a) = name(type(a));
+nameType '{Account_type}' (Account a) = name(type(a));
 
 changeDefault (Account a) {
     INPUT b = BOOLEAN DO {
@@ -44,7 +44,7 @@ changeDefault (Account a) {
     }
 }
 
-FORM account 'Account'
+FORM account '{Account}'
     OBJECTS a = Account PANEL 
     PROPERTIES(a) nameType, default ON CHANGE changeDefault(a), 
                   allowNegative, nameAccountHolder, nameResponsible, nameCurrency, note
@@ -88,7 +88,7 @@ NAVIGATOR {
     }
 }
 
-newAccount 'Account' (Partner p) {
+newAccount '{Account}' (Partner p) {
     NESTEDSESSION {
         NEW a = Account {
             holder(a) <- p;

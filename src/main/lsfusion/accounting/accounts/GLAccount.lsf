@@ -7,7 +7,7 @@ NAMESPACE Accounting;
 CLASS GLAccount 'General Ledger Account';
 
 CLASS GLAccountType 'Account Type' {
-    asset 'Asset',
+    asset '{Asset_account_type}',
     liability 'Liability',
     equity 'Equity',
     revenue 'Revenue',
@@ -15,7 +15,7 @@ CLASS GLAccountType 'Account Type' {
 }
 name '{Name}' (GLAccountType t) = caption(t AS StaticObject) IF t IS GLAccountType CHARWIDTH 15;
 
-id 'ID' = DATA ISTRING[20] (GLAccount) IN id INDEXED NONULL CHARWIDTH 8;
+id '{ID}' = DATA ISTRING[20] (GLAccount) IN id INDEXED NONULL CHARWIDTH 8;
 GLAccount (ISTRING[20] id) = GROUP AGGR GLAccount a BY id(a);
 
 name '{Name}' = DATA ISTRING[100] (GLAccount) IN id NONULL CHARWIDTH 15;
@@ -39,7 +39,7 @@ CONSTRAINT SET(GLAccount a IS GLAccount) AND NOT type(a)
     MESSAGE 'Account type must be specified for the account or one of its parents';
 
 dataIsCashEquivalent 'Cash equivalent' = DATA BOOLEAN (GLAccount);
-isCashEquivalent (GLAccount child) = GROUP LAST dataIsCashEquivalent(GLAccount parent) ORDER level(child, parent) WHERE dataIsCashEquivalent(parent) MATERIALIZED;
+isCashEquivalent 'Cash equivalent' (GLAccount child) = GROUP LAST dataIsCashEquivalent(GLAccount parent) ORDER level(child, parent) WHERE dataIsCashEquivalent(parent) MATERIALIZED;
 
 canonicalName 'Canonical name' (GLAccount c) =
     GROUP CONCAT idName(GLAccount parent), ' / ' ORDER DESC level(c, parent) CHARWIDTH 50 IN id;
@@ -69,7 +69,7 @@ DESIGN GLAccount {
     }
 }
 
-newGLAccount 'Account' (GLAccount p) {
+newGLAccount '{Account}' (GLAccount p) {
     NEWSESSION {
         NEW na = GLAccount {
             parent(na) <- p;

@@ -13,7 +13,7 @@ active '{Active}' (Shipment s) = done(s) AND NOT canceled(s);
 status(Shipment s) += WHEN canceled(s) THEN ShipmentStatus.canceled;
 color(ShipmentStatus s) += WHEN s = ShipmentStatus.canceled THEN RGB(181,195,247);
 
-cancel 'Cancel' (Shipment s) {
+cancel '{Cancel}' (Shipment s) {
     APPLY; 
     IF canceled() THEN RETURN;
            
@@ -44,4 +44,4 @@ EXTEND FORM shipments
         FILTER 'Canceled' status(s) = ShipmentStatus.canceled    
 ;
 
-@defineSelectionAction(shipments, Shipment, cancel, 'Cancel', statuses);
+@defineSelectionAction(shipments, Shipment, cancel, '{Cancel}', statuses);

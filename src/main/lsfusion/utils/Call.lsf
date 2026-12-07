@@ -7,13 +7,13 @@ NAMESPACE Utils;
 callAvailable = ABSTRACT VALUE BOOLEAN ();
 call ABSTRACT (STRING); 
 
-CLASS Call 'Call';
+CLASS Call '{Call}';
 TABLE call (Call);
 
 id '{ID}' = DATA STRING (Call) INDEXED;
 call = GROUP AGGR Call c BY id(c); 
 
-startedAt 'Started' = DATA DATETIME (Call);
+startedAt '{Started}' = DATA DATETIME (Call);
 startedAt (Call c) <- currentDateTime() WHEN SET(c IS Call);
 
 outgoing 'Outgoing' = DATA BOOLEAN (Call);
@@ -33,13 +33,13 @@ end ABSTRACT LIST (Call);
 recorded 'Recorded' = DATA BOOLEAN (Call);
 requestRecord 'Request record' ABSTRACT LIST (Call);
 
-FORM call 'Call'
+FORM call '{Call}'
     OBJECTS c = Call PANEL
     PROPERTIES(c) READONLY startedAt, caller, callerName SHOWIF callerName(c), recipient
 ;
 
 DESIGN call {
-    caption = badged('Call', callerName(c));
+    caption = badged('{Call}', callerName(c));
     OBJECTS {
         NEW header {
             MOVE PROPERTY(startedAt(c));
