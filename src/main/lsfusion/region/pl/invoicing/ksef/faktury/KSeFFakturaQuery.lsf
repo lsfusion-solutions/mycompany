@@ -13,14 +13,20 @@ getFaktura (Company c, STRING ksefNumber) {
             // Parse XML into LOCALs via import form
             IMPORT FA3XmlImport XML FROM resultFile();
 
-            // Upsert Faktura by KSeF number and fill fields
-            NEW nf = Faktura {
-                number(nf) <- ksefNumber;
-                
-                xmlFile(nf) <- XMLFILE(resultFile());
+            // Invoice sent from this system (e.g. between our companies) that has no KSeF number yet:
+            // do not create a copy, store the KSeF number on the sent Faktura instead
+            FOR referenceNumber(Faktura f) AND NOT number(f) AND p1_NIP(f) = p1_NIP() AND invoiceNumber(f) = P_2()
+                ORDER DESC f TOP 1 DO
+                number(f) <- ksefNumber;
+            ELSE
+                // Upsert Faktura by KSeF number and fill fields
+                NEW nf = Faktura {
+                    number(nf) <- ksefNumber;
 
-                import(nf);
-            }
+                    xmlFile(nf) <- XMLFILE(resultFile());
+
+                    import(nf);
+                }
             // Create lines for NEW object
             APPLY;
         } CATCH { catchException('Pobierz XML faktury'); }
