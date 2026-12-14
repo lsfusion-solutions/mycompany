@@ -1,0 +1,95 @@
+/* ---- Bootstrap colour variables for the non-Bootstrap (Excel) theme ----
+   The custom widgets (kanban, gantt, shift schedule, activities, dashboard) paint themselves from
+   Bootstrap's --bs-* variables. A Bootstrap theme defines them, but the Excel theme loads no
+   Bootstrap CSS at all, while the client still sets data-bs-theme="dark" on <html>. So there every
+   var(--bs-...) without a fallback (e.g. the dark popups' --bs-secondary-bg) resolves to nothing
+   and the popups come out transparent.
+
+   This file defines them in that case. Both selectors are wrapped in :where(), which has zero
+   specificity, so whenever a Bootstrap theme is loaded its own :root / [data-bs-theme=dark]
+   values win. The one exception is --bs-card-bg, which Bootstrap sets on .card rather than on
+   :root, so a .card still gets Bootstrap's own value. The dark block comes second, so it wins on
+   <html data-bs-theme="dark">, which matches both.
+
+   The surfaces and the primary colour follow the platform's own theme variables
+   (static/css/theme/light.css, dark.css). The primary rgb triplets and text-emphasis / bg-subtle
+   shades are fixed hex values computed from the stock --focus-color the way Bootstrap derives them
+   (light: 60% shade / 80% tint, dark: 40% tint / 80% shade), so they have to be recomputed if
+   --focus-color changes. The other accents are Bootstrap 5.3's defaults. The success / info / warning /
+   danger bg-subtle colours are not set here: the platform's theme files define them on :root,
+   which outranks :where(). */
+
+:where(:root) {
+    /* --bs-body-bg is the surface of cards and popups: white, as the previous #fff fallbacks */
+    --bs-body-bg: var(--component-background-color, #fff);
+    --bs-tertiary-bg: var(--component-hover-background-color, #e6e6e6);
+    --bs-secondary-bg: var(--component-active-background-color, #dedede);
+    --bs-body-color: var(--text-color, #212529);
+    --bs-emphasis-color: #000;
+    --bs-secondary-color: rgba(33, 37, 41, 0.75);
+    --bs-border-color: var(--component-border-color, #dee2e6);
+    --bs-card-bg: var(--bs-body-bg);
+    --bs-link-color: var(--focus-color, #0489ba);
+
+    /* --focus-color of light.css (#0489BA), as an rgb triplet for rgba(var(--bs-primary-rgb), a) */
+    --bs-primary: var(--focus-color, #0489ba);
+    --bs-primary-rgb: 4, 137, 186;
+    --bs-secondary: #6c757d;
+    --bs-success: #198754;
+    --bs-success-rgb: 25, 135, 84;
+    --bs-info: #0dcaf0;
+    --bs-warning: #ffc107;
+    --bs-danger: #dc3545;
+    --bs-danger-rgb: 220, 53, 69;
+
+    --bs-primary-text-emphasis: #02374a;
+    --bs-secondary-text-emphasis: #2b2f32;
+    --bs-success-text-emphasis: #0a3622;
+    --bs-info-text-emphasis: #055160;
+    --bs-warning-text-emphasis: #664d03;
+    --bs-danger-text-emphasis: #58151c;
+    --bs-light-text-emphasis: #495057;
+    --bs-dark-text-emphasis: #495057;
+
+    --bs-primary-bg-subtle: #cde7f1;
+    --bs-secondary-bg-subtle: #e2e3e5;
+    --bs-light-bg-subtle: #fcfcfd;
+    --bs-dark-bg-subtle: #ced4da;
+
+    --bs-success-border-subtle: #a3cfbb;
+    --bs-danger-border-subtle: #f1aeb5;
+}
+
+:where([data-bs-theme="dark"]) {
+    /* page < raised surface < popup, as Bootstrap's dark body-bg < tertiary-bg < secondary-bg */
+    --bs-body-bg: var(--background-color, #3c3f41);
+    --bs-tertiary-bg: var(--component-hover-background-color, #46494b);
+    --bs-secondary-bg: var(--component-active-background-color, #505355);
+    --bs-body-color: var(--text-color, #bbbbbb);
+    --bs-emphasis-color: #fff;
+    --bs-secondary-color: rgba(187, 187, 187, 0.75);
+    --bs-border-color: var(--component-border-color, #646464);
+    --bs-card-bg: var(--bs-body-bg);
+    --bs-link-color: var(--focus-color, #0790c3);
+
+    /* --focus-color of dark.css (#0790C3) */
+    --bs-primary: var(--focus-color, #0790c3);
+    --bs-primary-rgb: 7, 144, 195;
+
+    --bs-primary-text-emphasis: #6abcdb;
+    --bs-secondary-text-emphasis: #a7acb1;
+    --bs-success-text-emphasis: #75b798;
+    --bs-info-text-emphasis: #6edff6;
+    --bs-warning-text-emphasis: #ffda6a;
+    --bs-danger-text-emphasis: #ea868f;
+    --bs-light-text-emphasis: #f8f9fa;
+    --bs-dark-text-emphasis: #dee2e6;
+
+    --bs-primary-bg-subtle: #011d27;
+    --bs-secondary-bg-subtle: #161719;
+    --bs-light-bg-subtle: #343a40;
+    --bs-dark-bg-subtle: #1a1d20;
+
+    --bs-success-border-subtle: #0f5132;
+    --bs-danger-border-subtle: #842029;
+}
