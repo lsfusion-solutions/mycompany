@@ -28,18 +28,18 @@ Po dodaniu linii usługi do **[Faktury zakupu](bills.md)**, możesz alokować je
 ### Alokacja do innych Faktur zakupu
 Na zakładce **Faktury zakupu**:
 - Zobaczysz listę faktur zakupu.
-- Zaznacz pole wyboru **Alokuj** dla faktur, które chcesz uwzględnić w alokacji. Zaznaczenie na poziomie faktury kaskadowo obejmuje wszystkie jej linie towarowe.
+- Zaznacz pole wyboru **Przydział** dla faktur, które chcesz uwzględnić w alokacji. Zaznaczenie na poziomie faktury kaskadowo obejmuje wszystkie jej linie towarowe.
 - Na liście **Linie faktury** poniżej możesz doprecyzować, które konkretne linie produktów powinny otrzymać koszt.
-- Kolumna **Alokowano** pokazuje kwotę przypisaną do każdej linii na podstawie wybranej **Bazy alokacji**.
+- Kolumna **Przydzielone** pokazuje kwotę przypisaną do każdej linii na podstawie wybranej **Bazy alokacji**.
 
 ### Alokacja do Zleceń produkcyjnych
-Na zakładce **Zlecenia produkcyjne**:
+Na zakładce **Zamówienia produkcji**:
 - Zobaczysz listę otwartych zleceń produkcyjnych.
-- Zaznacz pole wyboru **Alokuj** dla zleceń, które chcesz uwzględnić.
+- Zaznacz pole wyboru **Przydział** dla zleceń, które chcesz uwzględnić.
 - Koszt zostanie podzielony pomiędzy wybrane zlecenia.
 
 ### Wykonanie alokacji
-- Kliknij przycisk **Alokuj** na pasku narzędzi linii usług, aby automatycznie obliczyć i wypełnić kwoty **Alokowano** dla wszystkich wybranych celów.
+- Kliknij przycisk **Przydział** na pasku narzędzi linii usług, aby automatycznie obliczyć i wypełnić kwoty **Przydzielone** dla wszystkich wybranych celów.
 - System upewnia się, że łączna kwota alokowana nie przekracza kwoty netto linii usługi.
 
 ## Wpływ na kalkulację kosztów

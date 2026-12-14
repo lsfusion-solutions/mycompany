@@ -27,6 +27,12 @@ countServiceLineBill (BillLine l) = GROUP SUM 1 IF serviceLine(BillLine bl, l);
 costAllocated 'Distributed' = DATA NUMERIC[14,2] (BillLine, BillLine);
 costAllocated(BillLine t, BillLine b) += costAllocated(t, b);
 
+costAllocatedBill (BillLine l) = GROUP SUM costAllocated(BillLine bl, l) IF serviceLine(bl, l);
+
+// services not distributed onto the cost of goods, without taxes even when the price includes them
+servicesAmount 'Services' (Bill b) = GROUP SUM NUMERIC[14,2]((untaxedAmount(BillLine l) (-) costAllocatedBill(l)) * (amount(l) (-) taxAmount(l)) / untaxedAmount(l))
+    IF bill(l) = b AND item(l) IS Service;
+
 service 'Distribute' (Bill b, BillLine bsl) = GROUP MAX serviceLine(CostAllocationTarget t, bsl) IF bill(t) = b CHARWIDTH 12;
 costAllocated 'Distribute' (Bill b, BillLine bsl) = GROUP SUM costAllocated(CostAllocationTarget t, bsl) IF bill(t) = b;
 

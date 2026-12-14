@@ -58,7 +58,7 @@ Na liście środków trwałych widoczna jest również bieżąca **Wartość ksi
 
 ## Zapisy księgowe dla środków trwałych
 
-Użyj **Generuj** albo **Regeneruj** na zakładce **Zapisy księgowe** na karcie środka trwałego.
+Użyj **Wygeneruj** albo **Wygeneruj ponownie** na zakładce **Zapisy księgowe** na karcie środka trwałego.
 
 Moduł tworzy:
 

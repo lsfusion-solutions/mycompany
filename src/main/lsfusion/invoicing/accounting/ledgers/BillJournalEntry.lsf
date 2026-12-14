@@ -1,6 +1,6 @@
 MODULE BillJournalEntry;
 
-REQUIRE BillCanceled, GLDocument;
+REQUIRE BillCanceled, BillServiceCost, GLDocument;
 
 NAMESPACE Invoicing;
 
@@ -15,3 +15,38 @@ journalDescription (Bill i) = 'Bill' + ' : ' + CONCAT ' / ', nameType(i), nameVe
 @defineGLDocumentJournalEntryProperty(bill, amount, 'Total amount');
 @defineGLDocumentJournalEntryProperty(bill, nettoAmount, 'Netto amount');
 @defineGLDocumentJournalEntryProperty(bill, taxAmount, 'Tax');
+
+servicesAmountDebitAccount = DATA GLAccount (BillType);
+idNameServicesAmountDebitAccount 'Debit' (BillType t) = idName(servicesAmountDebitAccount(t));
+
+servicesAmountCreditAccount = DATA GLAccount (BillType);
+idNameServicesAmountCreditAccount 'Credit' (BillType t) = idName(servicesAmountCreditAccount(t));
+
+EXTEND FORM billType
+    PROPERTIES(o) idNameServicesAmountDebitAccount, idNameServicesAmountCreditAccount
+;
+
+DESIGN billType {
+    accounting {
+        NEW servicesAmountAccounts {
+            caption = 'Services';
+            horizontal = TRUE;
+            MOVE PROPERTY(idNameServicesAmountDebitAccount(o));
+            MOVE PROPERTY(idNameServicesAmountCreditAccount(o));
+        }
+    }
+}
+
+// no receipt takes these services off the account of the netto amount; unlike the pairs above, a bill without them gets no lines
+createLines (Bill b, JournalEntry j) +{
+    IF servicesAmountDebitAccount(type(b)) AND servicesAmount(b) THEN NEW dl = JournalEntryLine {
+        journalEntry(dl) <- j;
+        account(dl) <- servicesAmountDebitAccount(type(b));
+        debit(dl) <- servicesAmount(b);
+    }
+    IF servicesAmountCreditAccount(type(b)) AND servicesAmount(b) THEN NEW cl = JournalEntryLine {
+        journalEntry(cl) <- j;
+        account(cl) <- servicesAmountCreditAccount(type(b));
+        credit(cl) <- servicesAmount(b);
+    }
+}

@@ -2,13 +2,13 @@
 title: Posting from source documents
 ---
 
-The accounting module adds setup fields to document types and an **Accounting** tab to operational documents in other modules.
+The accounting module adds setup fields to document types and a **Journal entries** tab to operational documents in other modules.
 
 ## Which document types are extended
 
 The following type cards receive accounting settings:
 
-- **Bills** and **Invoices**: journal plus debit/credit accounts for **Total amount**, **Netto amount**, and **Tax**
+- **Bills** and **Invoices**: journal plus debit/credit accounts for **Total amount**, **Netto amount**, and **Tax**; bills also have **Services**
 - **Incoming payments** and **Outgoing payments**: journal plus debit/credit accounts for **Amount**
 - **Receipts**, **Shipments**, **Adjustments**, and **Scrap**: journal plus debit/credit accounts for **Cost**
 - **Payslips**: journal plus debit/credit accounts for **Net wage**
@@ -26,9 +26,9 @@ At minimum, configure:
 
 If the account pair is empty, the corresponding posting line is not created.
 
-## Accounting tab on the document card
+## Journal entries tab on the document card
 
-Source documents such as bills, invoices, payments, warehouse documents, and payslips get an **Accounting** tab in the document details.
+Source documents such as bills, invoices, payments, warehouse documents, and payslips get a **Journal entries** tab in the document details.
 
 This tab shows:
 
@@ -51,7 +51,7 @@ When you generate a journal entry from a document, the system copies:
 
 The **Posted** flag of the created entry depends on the source document status used in the module:
 
-- bills and invoices use the **Ready** status;
+- bills and invoices use the **To pay** status;
 - incoming/outgoing payments, receipts, shipments, adjustments, and scrap use the **Done** status;
 - payslips are considered active and can be posted immediately.
 
@@ -60,6 +60,14 @@ As a result, an entry can be generated but remain unposted if the source documen
 ## Bulk generation
 
 The **Generate journal entries** action in the [General ledger](reports.md) only creates missing entries for documents that already meet their required business status and belong to the selected company and period.
+
+## Services on bills
+
+The **Services** pair on the **Bill type** card posts the services of a bill that are not distributed onto the cost of goods. Without it they stay on the debit account of the **Netto amount**, since receipts take only the cost of goods off that account. Usually an expense account is debited and the debit account of the **Netto amount** is credited.
+
+The amount of the pair is the amount of service lines without taxes, the same as in the **Netto amount**, minus the part [distributed](../invoicing/bill-cost.md) onto bill lines with goods: the receipt of these goods takes that part off the account together with the goods. The part distributed onto manufacturing orders is included in the amount.
+
+If a bill has no such services, the pair creates no lines.
 
 ## Creating assets from bill lines
 

@@ -2,16 +2,16 @@
 title: Księgowanie z dokumentów źródłowych
 ---
 
-Moduł księgowy dodaje pola konfiguracyjne do typów dokumentów oraz zakładkę **Księgowość** do dokumentów operacyjnych w innych modułach.
+Moduł księgowy dodaje pola konfiguracyjne do typów dokumentów oraz zakładkę **Zapisy księgowe** do dokumentów operacyjnych w innych modułach.
 
 ## Które typy dokumentów są rozszerzane
 
 Ustawienia księgowe pojawiają się dla następujących typów:
 
-- **Faktury zakupu** i **Faktury**: dziennik oraz pary debet/kredyt dla **Kwoty całkowitej**, **Kwoty netto** i **Podatku**
+- **Faktury zakupu** i **Faktury**: dziennik oraz pary debet/kredyt dla **Łącznej sumy**, **Kwoty netto** i **Podatku**; faktury zakupu mają też **Usługi**
 - **Płatności przychodzące** i **Płatności wychodzące**: dziennik oraz pary debet/kredyt dla **Kwoty**
-- **Przyjęcia**, **Wydania**, **Korekty** i **Odpad**: dziennik oraz pary debet/kredyt dla **Kosztu**
-- **Paski płacowe**: dziennik oraz pary debet/kredyt dla **Wynagrodzenia netto**
+- **Przyjęcia**, **Wydania**, **Korekty zapasów** i **Odpad**: dziennik oraz pary debet/kredyt dla **Kosztu**
+- **Odcinki płacowe**: dziennik oraz pary debet/kredyt dla **Wynagrodzenia netto**
 
 Dodatkowo **typ faktury zakupu** może wskazywać **typ środka trwałego**, wykorzystywany przy tworzeniu środka trwałego z linii dokumentu.
 
@@ -26,18 +26,18 @@ Minimalnie należy ustawić:
 
 Jeśli para kont jest pusta, odpowiadająca jej linia zapisu nie zostanie utworzona.
 
-## Zakładka Księgowość na karcie dokumentu
+## Zakładka Zapisy księgowe na karcie dokumentu
 
-Dokumenty takie jak faktury zakupu, faktury, płatności, dokumenty magazynowe i paski płacowe otrzymują w szczegółach zakładkę **Księgowość**.
+Dokumenty takie jak faktury zakupu, faktury, płatności, dokumenty magazynowe i odcinki płacowe otrzymują w szczegółach zakładkę **Zapisy księgowe**.
 
 Zakładka pokazuje:
 
-- **Generuj**, jeśli zapis księgowy jeszcze nie istnieje;
-- **Regeneruj**, jeśli zapis księgowy już istnieje;
+- **Wygeneruj**, jeśli zapis księgowy jeszcze nie istnieje;
+- **Wygeneruj ponownie**, jeśli zapis księgowy już istnieje;
 - nagłówek powiązanego zapisu: flaga zaksięgowania, firma, dziennik, numer, data, opis;
 - linie zapisu z kontem, debetem i kredytem.
 
-`Regeneruj` jest niedostępne, jeśli powiązany zapis jest zablokowany datą blokady zmian.
+`Wygeneruj ponownie` jest niedostępne, jeśli powiązany zapis jest zablokowany datą blokady zmian.
 
 ## Jak działa generowanie
 
@@ -51,15 +51,23 @@ Podczas generowania zapisu z dokumentu system przenosi:
 
 Flaga **Zaksięgowano** w utworzonym zapisie zależy od statusu biznesowego dokumentu źródłowego:
 
-- faktury zakupu i faktury używają statusu **Gotowe** / **Do zapłaty**, zależnie od konfiguracji modułu;
+- faktury zakupu i faktury używają statusu **Do zapłaty**;
 - płatności przychodzące/wychodzące, przyjęcia, wydania, korekty i odpady używają statusu **Wykonano**;
-- paski płacowe są traktowane jako aktywne i mogą być zaksięgowane od razu.
+- odcinki płacowe są traktowane jako aktywne i mogą być zaksięgowane od razu.
 
 W rezultacie zapis może zostać utworzony, ale pozostać niezaksięgowany, jeśli dokument źródłowy nie znajduje się jeszcze w końcowym statusie procesu.
 
 ## Generowanie zbiorcze
 
 Akcja **Generuj zapisy księgowe** w [Księdze głównej](reports.md) tworzy tylko brakujące zapisy dla dokumentów, które spełniają wymagany status biznesowy i należą do wybranej firmy oraz okresu.
+
+## Usługi w fakturach zakupu
+
+Para **Usługi** na karcie **typu faktury zakupu** księguje usługi z faktury zakupu, które nie zostały przydzielone do kosztu towarów. Bez niej zostają one na koncie Wn **Kwoty netto**: przyjęcia zdejmują z tego konta tylko koszt towarów. Zwykle po stronie Wn ustawia się konto kosztów, a po stronie Ma — konto Wn **Kwoty netto**.
+
+Kwota pary to kwota linii usług bez podatku, tak jak w **Kwocie netto**, pomniejszona o część [przydzieloną](../invoicing/bill-cost.md) do linii faktur zakupu z towarami: tę część zdejmuje z konta przyjęcie tych towarów razem z towarami. Część przydzielona do zamówień produkcji wchodzi do kwoty pary.
+
+Jeśli w fakturze zakupu nie ma takich usług, para nie tworzy linii.
 
 ## Tworzenie środka trwałego z linii faktury zakupu
 
