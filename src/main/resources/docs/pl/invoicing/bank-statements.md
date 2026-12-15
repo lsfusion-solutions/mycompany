@@ -2,11 +2,12 @@
 title: Wyciągi bankowe
 ---
 
-Wyciąg bankowy wczytuje operacje **konta bankowego** firmy z pliku eksportowanego przez bank, znajduje [partnerów](../masterdata/partners.md) operacji i tworzy z nich [płatności przychodzące](incoming-payments.md) i [wychodzące](outgoing-payments.md).
+Wyciąg bankowy wczytuje operacje **konta bankowego** firmy z pliku eksportowanego przez bank, znajduje [partnerów](../masterdata/partners.md) operacji i zamienia je w [płatności przychodzące](incoming-payments.md) i [wychodzące](outgoing-payments.md): operacja, której płatność jest już w systemie, zostaje z nią powiązana, a dla pozostałych płatności są tworzone.
 
 Wyciągi bankowe służą zwykle do:
 
 - zarejestrowania płatności bankowych za okres naraz, zamiast wprowadzać je pojedynczo;
+- powiązania operacji z płatnościami wprowadzonymi wcześniej (np. przyciskiem **„Rejestruj płatność”** na fakturze zakupu), zamiast tworzyć je ponownie;
 - sprawdzenia, czy operacje z pliku zgadzają się z saldami podanymi przez bank;
 - znalezienia partnera każdej operacji po numerze rachunku lub nazwie.
 
@@ -22,9 +23,9 @@ Wyciągi bankowe służą zwykle do:
 
 1. Otwórz **„Wyciągi bankowe”** i kliknij **„Dodaj”**.
 2. Wybierz **„Konto firmowe”**: format konta zostanie podstawiony; w razie potrzeby wybierz inny **„Format”**.
-3. Kliknij **„Import”** i wybierz plik wyeksportowany z banku. Zostaną utworzone pozycje i znalezieni partnerzy, a dla camt.053 i MT940 także salda i data.
-4. Sprawdź pozycje: uzupełnij brakujących partnerów, w razie potrzeby zmień **„Typ płatności”** (np. dla opłat bankowych) i upewnij się, że pole **„Różnica”** jest puste.
-5. Kliknij **„Zaksięguj”**: dla każdej pozycji zostanie utworzona płatność.
+3. Kliknij **„Import”** i wybierz plik wyeksportowany z banku. Zostaną utworzone pozycje, znalezieni partnerzy, pozycje zostaną powiązane z płatnościami, które są już w systemie, a dla camt.053 i MT940 zostaną wypełnione także salda i data.
+4. Sprawdź pozycje: uzupełnij brakujących partnerów, wybierz płatność w pozycjach z podświetloną komórką **„Płatność”**, w razie potrzeby zmień **„Typ płatności”** (np. dla opłat bankowych) i upewnij się, że pole **„Różnica”** jest puste.
+5. Kliknij **„Zaksięguj”**: dla każdej pozycji bez płatności zostanie utworzona płatność; płatności powiązane z pozycjami pozostają bez zmian. Jeśli każda pozycja jest już powiązana ze swoją płatnością, nie ma czego księgować: zapisz wyciąg.
 
 ## Formaty wyciągów bankowych
 
@@ -86,9 +87,10 @@ Nagłówek zawiera:
 - **„Numer”** i **„Data”** wyciągu;
 - **„Konto firmowe”** — konto bankowe firmy; wynikają z niego **„Firma”** i **„Waluta”**. Gdy wyciąg ma pozycje, konta nie można zmienić;
 - **„Format”** i zaimportowany **„Plik”**, który można otworzyć z wyciągu;
-- **„Bilans”**: **„Saldo otwarcia”** i **„Saldo zamknięcia”**, **„Obrót”** — suma pozycji, oraz **„Różnica”** = saldo zamknięcia − saldo otwarcia − obrót. Niepusta różnica, podświetlona na czerwono, oznacza, że pozycje nie wyjaśniają sald.
+- **„Bilans”**: **„Saldo otwarcia”** i **„Saldo zamknięcia”**, **„Obrót”** — suma pozycji, oraz **„Różnica”** = saldo zamknięcia − saldo otwarcia − obrót. Niepusta różnica, podświetlona na czerwono, oznacza, że pozycje nie wyjaśniają sald;
+- **„Zaksięgowano”** — zaznaczone, gdy każda pozycja wyciągu ma swoją płatność (zobacz „Księgowanie” poniżej).
 
-Każda pozycja zawiera **„Datę”**, **„Kwotę”** (dodatnia — wpływ, ujemna — wypłata), **„Kontrahenta”** i **„Rachunek kontrahenta”** tak, jak zapisano je w pliku, **„Notatkę”**, **„Odnośnik wewnętrzny”**, **„Partnera”**, **„Typ płatności”** oraz, po zaksięgowaniu, **„Płatność”**. Pozycje można też dodawać i edytować ręcznie.
+Każda pozycja zawiera **„Datę”**, **„Kwotę”** (dodatnia — wpływ, ujemna — wypłata), **„Kontrahenta”** i **„Rachunek kontrahenta”** tak, jak zapisano je w pliku, **„Notatkę”**, **„Odnośnik wewnętrzny”**, **„Partnera”**, **„Typ płatności”** oraz **„Płatność”** — płatność, z którą pozycja jest powiązana, albo płatność utworzoną z pozycji przy księgowaniu. Pozycje można też dodawać i edytować ręcznie; pozycja, która ma swoją płatność, jest tylko do odczytu.
 
 ![Wyciąg bankowy zaimportowany z pliku camt.053](images/bank-statement-card.webp)
 
@@ -101,7 +103,7 @@ Wybierz **„Konto firmowe”** i **„Format”** (w przeciwnym razie pojawi si
 3. sprawdza, czy operacje są w walucie konta;
 4. dodaje pozycję dla każdej operacji;
 5. dla camt.053 i MT940 wypełnia **„Saldo otwarcia”** najwcześniejszego dnia i **„Saldo zamknięcia”** najpóźniejszego dnia pliku oraz ustawia **„Datę”** wyciągu na datę salda zamknięcia; dla CSV i Excel datą wyciągu staje się data jego ostatniej operacji;
-6. znajduje partnerów (zobacz niżej) i pokazuje *Import zakończony: N linie*.
+6. znajduje partnerów i płatności wprowadzone przed wyciągiem (zobacz niżej) i pokazuje *Import zakończony: N linie*.
 
 Ponowny import pliku dodaje jego operacje jeszcze raz: system nie szuka już zaimportowanych operacji. Aby zaimportować plik od nowa, najpierw usuń pozycje.
 
@@ -124,11 +126,11 @@ Po imporcie dla każdej pozycji bez partnera wyszukiwany jest **„Partner”**:
 1. aktywny partner, który ma **„Rachunek kontrahenta”** wśród swoich kont bankowych;
 2. w przeciwnym razie aktywny partner o najdłuższej nazwie (co najmniej 7 znaków) zawartej w nazwie **„Kontrahenta”**.
 
-Firma wyciągu nigdy nie jest brana jako partner. Partnera pozycji można też wybrać ręcznie; **„Rozpoznaj”** powtarza wyszukiwanie dla pozycji, które nadal nie mają partnera.
+Firma wyciągu nigdy nie jest brana jako partner. Partnera pozycji można też wybrać ręcznie; **„Rozpoznaj”** powtarza wyszukiwanie dla pozycji, które nadal nie mają partnera ani płatności.
 
 Dla kontrahenta, który nie jest jeszcze partnerem:
 
-- **„Utwórz partnera”** tworzy przedsiębiorstwo z nazwą i rachunkiem pozycji i otwiera jego kartę. Uzupełnij bank rachunku na zakładce kont i zapisz kartę — wyciąg znajdzie wtedy nowego partnera.
+- **„Utwórz partnera”** tworzy przedsiębiorstwo z nazwą i rachunkiem pozycji i otwiera jego kartę. Uzupełnij bank rachunku na zakładce kont i zapisz kartę — wyciąg powtórzy wtedy wyszukiwanie, tak jak **„Rozpoznaj”**, i znajdzie nowego partnera.
 - **„Utwórz rachunek”** dodaje rachunek kontrahenta do partnera wybranego w pozycji; rachunek jest zapisywany razem z wyciągiem.
 
 Pozycję bez partnera też można zaksięgować: jej płatność zostanie utworzona bez partnera, którego można później ustawić w płatności.
@@ -137,9 +139,33 @@ Pozycję bez partnera też można zaksięgować: jej płatność zostanie utworz
 
 Pozycja otrzymuje pierwszy bankowy typ płatności, który nie jest płatnością wewnętrzną — typ płatności przychodzącej dla wpływu i wychodzącej dla wypłaty. W razie potrzeby zmień go, np. na typ opłat bankowych lub odsetek. Typ płatności jest wymagany (*Nie określono typu płatności*).
 
+## Płatności wprowadzone przed wyciągiem
+
+Operacja banku może mieć już swoją płatność w systemie: płatność wychodzącą czekającą w statusie **„Do zapłaty”**, płatność zarejestrowaną przyciskiem **„Rejestruj płatność”** na fakturze lub fakturze zakupu, płatność przychodzącą przelewu wewnętrznego. Pozycja takiej operacji zostaje powiązana z tą płatnością, aby zaksięgowanie wyciągu nie utworzyło drugiej.
+
+**Kandydaci** pozycji to płatności, które:
+
+- należą do konta firmowego wyciągu i mają kierunek oraz kwotę pozycji;
+- nie są anulowane i nie są powiązane z pozycją żadnego wyciągu;
+- mają datę w okresie wyszukiwania przed datą pozycji lub po niej — **„Okres wyszukiwania płatności dla pozycji wyciągu bankowego (dni)”** w [ustawieniach](settings.md), 5 dni, gdy jest pusty;
+- mają partnera pozycji, chyba że płatność lub pozycja nie ma partnera.
+
+Po imporcie oraz przyciskiem **„Rozpoznaj”** pozycja bez płatności zostaje powiązana z płatnością znalezioną dla niej jednoznacznie:
+
+1. z kandydatem, którego **„Numer”** jest **„Odnośnikiem wewnętrznym”** pozycji. Numer, z którym płatność została wyeksportowana do banku, bank zwraca jako referencję end-to-end;
+2. w przeciwnym razie z jedynym kandydatem pozycji. Pozycja bez partnera zostaje w ten sposób powiązana tylko z płatnością, która również nie ma partnera, albo z przelewem między kontami firmy: płatność innego partnera o tej samej kwocie pozostaje do potwierdzenia przez użytkownika.
+
+Pozycję z kilkoma kandydatami rozstrzyga użytkownik. Jeśli dwie pozycje znajdą tę samą płatność — dwie jednakowe operacje i jedna płatność wprowadzona wcześniej — wyciągu nie da się zapisać, dopóki w jednej z nich płatność nie zostanie zresetowana. Komórka **„Płatność”** pozycji, która ma kandydatów, a nie ma płatności, jest podświetlona: kliknij ją dwukrotnie, aby zobaczyć kandydatów z datami, partnerami i notatkami, wybierz jednego i kliknij **„OK”**. To samo okno otwiera się dla pozycji, która ma swoją płatność: **„Edytuj”** otwiera kartę wybranej płatności, można też wybrać inną płatność, a **„Zresetuj”** zostawia pozycję bez płatności — płatność, którą miała, pozostaje w systemie bez zmian. **„Rozpoznaj”** ponownie powiąże pozycję pozostawioną bez płatności, jeśli jej płatność zostanie znaleziona jednoznacznie. Powiązana pozycja nie potrzebuje własnego partnera.
+
+![Płatności, z którymi można powiązać pozycję](images/bank-statement-payments.webp)
+
+Wyciąg niczego nie zmienia w płatnościach powiązanych z jego pozycjami: ich status, data i pozostałe pola pozostają takie, jak je wprowadzono.
+
+W przypadku przelewu między dwoma kontami firmy najpierw zaksięguj wyciąg konta nadawcy — jeśli przelew nie został wprowadzony wcześniej, to z typem płatności wewnętrznej w polu **„Typ płatności”** jego pozycji, a przy kilku firmach także z firmą odbiorcy w polu **„Partner”**. Płatność przychodząca utworzona automatycznie z płatności wychodzącej (zobacz [Płatności wychodzące](outgoing-payments.md)) zostanie wtedy znaleziona dla pozycji wyciągu konta odbiorcy. Usunięcie płatności wychodzącej anuluje tę płatność przychodzącą — także wtedy, gdy jest z nią powiązana pozycja wyciągu konta odbiorcy: zresetuj wtedy powiązanie tej pozycji.
+
 ## Księgowanie
 
-Kliknij **„Zaksięguj”**. Wyciąg zostanie zapisany, a dla każdej pozycji zostanie utworzona płatność w statusie **„Wykonano”**:
+Kliknij **„Zaksięguj”**. Wyciąg zostanie zapisany, a dla każdej pozycji bez płatności zostanie utworzona płatność w statusie **„Wykonano”**:
 
 - [płatność przychodząca](incoming-payments.md) dla kwoty dodatniej, [płatność wychodząca](outgoing-payments.md) dla ujemnej;
 - z firmą, kontem firmowym i jego walutą, partnerem, datą, kwotą, typem płatności, notatką i odnośnikiem pozycji;
@@ -147,11 +173,18 @@ Kliknij **„Zaksięguj”**. Wyciąg zostanie zapisany, a dla każdej pozycji z
 
 Jak każda płatność, płatność, której **„Odnośnik wewnętrzny”** zawiera numer dokumentu jej partnera, jest automatycznie dopasowywana do tego dokumentu (zobacz [Płatności przychodzące](incoming-payments.md)).
 
-Zaksięgowany wyciąg jest tylko do odczytu; kolumna **„Płatność”** otwiera płatność pozycji.
+Płatności powiązane z pozycjami nie są zmieniane.
+
+Pozycja jest zaksięgowana, gdy ma swoją płatność, a pole **„Zaksięgowano”** wyciągu jest zaznaczone, gdy ma ją każda jego pozycja. Przycisk **„Zaksięguj”** jest widoczny, dopóki wyciąg ma pozycje bez płatności; wyciąg, którego wszystkie pozycje zostały powiązane z płatnościami, jest zaksięgowany od razu po zapisaniu. Pozycji, która ma swoją płatność, nie można edytować ani usunąć; aby otworzyć płatność, kliknij dwukrotnie jej komórkę **„Płatność”** i kliknij **„Edytuj”**. Karta płatności pokazuje jej **„Wyciąg bankowy”**, który można z niej otworzyć; tę kolumnę mają także listy płatności.
 
 ![Zaksięgowany wyciąg bankowy](images/bank-statement-posted.webp)
 
-**„Rozksięguj”** prosi o potwierdzenie (*Wszystkie płatności wyciągu zostaną usunięte. Kontynuować?*), usuwa płatności wyciągu razem z ich dopasowaniem do dokumentów i przywraca wyciąg do edycji. Pozycji, która ma płatność, nie można usunąć (*Nie można usunąć pozycji, z której utworzono płatność*).
+Wyciągu nie rozksięgowuje się w całości: każda pozycja zależy od swojej płatności.
+
+- Aby poprawić to, jak pozycja została zaksięgowana, otwórz jej płatność i zmień ją tam.
+- Aby zaksięgować pozycję od nowa, usuń jej płatność na liście płatności przychodzących lub wychodzących albo odłącz płatność przyciskiem **„Zresetuj”** — na przykład płatność anulowaną. Pozycję można wtedy znowu edytować, a **„Zaksięguj”** utworzy dla niej nową płatność.
+
+Zaksięgowanego wyciągu nie można usunąć; usunięcie wyciągu pozostawia płatności jego pozycji w systemie.
 
 ## FAQ
 
@@ -174,3 +207,11 @@ Sprawdź numery kolumn formatu — przede wszystkim kolumnę **„Data”** — 
 #### Pole „Różnica” nie jest puste
 
 Pozycje nie sumują się do sald: część wierszy pliku została pominięta, pozycje dodano lub usunięto ręcznie albo salda wpisane ręcznie dotyczą innego okresu.
+
+#### Jak cofnąć zaksięgowanie wyciągu
+
+Nie ma akcji, która rozksięgowuje wyciąg. Płatności, które nie powinny były powstać, usuń na listach płatności przychodzących i wychodzących — albo popraw je tam. Pozycja, której płatność usunięto, znowu nie ma płatności: można ją edytować, usunąć albo zaksięgować od nowa.
+
+#### Pozycja nie została powiązana ze swoją płatnością
+
+Sprawdź, czy płatność należy do konta wyciągu, ma kwotę pozycji, nie jest anulowana i nie jest powiązana z inną pozycją; czy jej data mieści się w okresie wyszukiwania, a partner jest partnerem pozycji. Pozycji z kilkoma kandydatami oraz pozycji bez partnera, której kandydat ma partnera, system sam nie wiąże: wybierz płatność w podświetlonej komórce **„Płatność”**.

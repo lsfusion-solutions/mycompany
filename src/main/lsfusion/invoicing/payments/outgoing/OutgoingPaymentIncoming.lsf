@@ -22,6 +22,7 @@ newOutgoingPayment (IncomingPayment ip) {
     NEW op = OutgoingPayment {
         incomingPayment(op) <- ip;
         
+        dateTime(op) <- dateTime(ip);
         done(op) <- done(ip);
         
         type(op) <- outgoingPaymentType(type(ip));
@@ -79,6 +80,8 @@ WHEN CHANGED(canceled(incomingPayment(OutgoingPayment op))) AND autoCreateOutgoi
     canceled(op) <- canceled(incomingPayment(op)); 
 WHEN CHANGED(done(incomingPayment(OutgoingPayment op))) AND autoCreateOutgoingPayment(type(incomingPayment(op))) DO 
     done(op) <- done(incomingPayment(op));
+WHEN CHANGED(dateTime(incomingPayment(OutgoingPayment op))) AND autoCreateOutgoingPayment(type(incomingPayment(op))) DO
+    dateTime(op) <- dateTime(incomingPayment(op));
 
 WHEN CHANGED(company(incomingPayment(OutgoingPayment op))) AND autoCreateOutgoingPayment(type(incomingPayment(op))) DO 
     partner(op) <- company(incomingPayment(op));

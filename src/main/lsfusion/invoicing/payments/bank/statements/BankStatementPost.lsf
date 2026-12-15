@@ -20,14 +20,15 @@ namePaymentType 'Payment type' (BankStatementLine l) = IF amount(l) < 0 THEN nam
 CONSTRAINT (amount(BankStatementLine l) > 0 AND NOT incomingPaymentType(l)) OR (amount(l) < 0 AND NOT outgoingPaymentType(l))
     MESSAGE 'Payment type is not specified';
 
-// the payments of the lines: incoming for the positive amounts, outgoing for the negative ones, with the note and the reference of the
-// line - a payment itself pays the debts of its partner whose numbers its reference contains
+// the lines without a payment get new ones: incoming for the positive amounts, outgoing for the negative ones, with the note and the
+// reference of the line - a payment itself pays the debts of its partner whose numbers its reference contains. The payments the lines
+// are linked to stay as they are
 post 'Post' (BankStatement s) {
     APPLY;
     IF canceled() THEN RETURN;
 
     NEWSESSION {
-        FOR bankStatement(BankStatementLine l) = s AND amount(l) > 0 ORDER l NEW p = IncomingPayment DO {
+        FOR bankStatement(BankStatementLine l) = s AND amount(l) > 0 AND NOT payment(l) ORDER l NEW p = IncomingPayment DO {
             type(p) <- incomingPaymentType(l);
             company(p) <- company(s);
             companyAccount(p) <- account(s);
@@ -40,7 +41,7 @@ post 'Post' (BankStatement s) {
             done(p) <- TRUE;
             payment(l) <- p;
         }
-        FOR bankStatement(BankStatementLine l) = s AND amount(l) < 0 ORDER l NEW p = OutgoingPayment DO {
+        FOR bankStatement(BankStatementLine l) = s AND amount(l) < 0 AND NOT payment(l) ORDER l NEW p = OutgoingPayment DO {
             type(p) <- outgoingPaymentType(l);
             company(p) <- company(s);
             companyAccount(p) <- account(s);
@@ -53,41 +54,24 @@ post 'Post' (BankStatement s) {
             done(p) <- TRUE;
             payment(l) <- p;
         }
-        // the defaults of the new payments come first: the account of the partner is then the one the money came from or went to,
-        // none when the partner does not have it, rather than the default account of the partner
+        // the defaults of the new payments come first - the company as the partner of an internal payment among them: the account
+        // of the partner is then the one the money came from or went to, none when the partner does not have it, rather than the
+        // default account of the partner
         executeLocalEvents();
-        partnerAccount(IncomingPayment p) <- counterpartyBankAccount(bankStatementLine(p)) WHERE bankStatement(bankStatementLine(p)) = s;
-        partnerAccount(OutgoingPayment p) <- counterpartyBankAccount(bankStatementLine(p)) WHERE bankStatement(bankStatementLine(p)) = s;
-        posted(s) <- TRUE;
+        partnerAccount(Payment p) <- bankAccount(partner(p), accountKey(counterpartyAccount(bankStatementLine(p))))
+            WHERE bankStatement(p) = s AND SET(p IS Payment);
         APPLY;
-    }
-}
-
-// the payments created are deleted, the lines go back to the ready state
-unpost 'Unpost' (BankStatement s) {
-    ASK 'All payments of the statement will be deleted. Continue ?' DO {
-        APPLY;
-        IF canceled() THEN RETURN;
-
-        NEWSESSION {
-            DELETE Payment p WHERE bankStatement(bankStatementLine(p)) = s;
-            posted(s) <- NULL;
-            APPLY;
-        }
     }
 }
 
 EXTEND FORM bankStatement
-    PROPERTIES(l) READONLYIF posted(s) BEFORE numberPayment(l) namePaymentType
-    PROPERTIES(s) post SHOWIF NOT posted(s), unpost SHOWIF posted(s)
+    PROPERTIES(l) READONLYIF payment(l) BEFORE numberPayment(l) namePaymentType
+    PROPERTIES(s) post SHOWIF countToPost(s)
 ;
 
 DESIGN bankStatement {
     PROPERTY(namePaymentType(l)) { notNull = TRUE; }
     primaryActions {
         MOVE PROPERTY(post(s)) { valueClass = r'btn-primary'; }
-    }
-    secondaryActions {
-        MOVE PROPERTY(unpost(s)) { valueClass = r'btn-danger'; }
     }
 }

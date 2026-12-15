@@ -7,6 +7,7 @@ NAMESPACE Invoicing;
 CLASS ABSTRACT Payment 'Payment';
 
 active '{Active}' = ABSTRACT BOOLEAN (Payment) MATERIALIZED;
+canceled 'Canceled' = ABSTRACT BOOLEAN (Payment) MATERIALIZED;
 nameType 'Type' = ABSTRACT ISTRING[50] (Payment) MATERIALIZED;
 
 dateTime 'Date' = ABSTRACT DATETIME (Payment) MATERIALIZED;
@@ -72,6 +73,14 @@ FORM payments 'Payments'
     PROPERTIES(pa) NEWSESSION EDIT
     FILTERS active(pa),
             companyAccount(pa) = a
+;
+
+// the payments to choose one from: opened with the filters of the caller
+FORM dialogPayments 'Payments'
+    OBJECTS p = Payment
+    PROPERTIES(p) READONLY dateTime, number, nameType, namePartner, namePartnerAccount, signedAmount, note, reference
+    PROPERTIES(p) NEWSESSION EDIT
+    ORDERS dateTime(p)
 ;
 
 DESIGN payments {

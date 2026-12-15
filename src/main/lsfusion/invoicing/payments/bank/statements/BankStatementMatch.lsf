@@ -4,14 +4,18 @@ REQUIRE BankStatement, LegalEntity;
 
 NAMESPACE Invoicing;
 
-// the partner of the lines without one: an active partner holding the counterparty account, else the active partner with the longest
-// name, at least 7 characters long, written in the counterparty name; the company itself (its own transfers) is no partner
-recognize 'Recognize' (BankStatement s) {
+// what is found for the lines of a statement: here their partners, then what the modules add
+recognize 'Recognize' ABSTRACT LIST (BankStatement);
+
+// the partner of the lines without one that are not read-only: an active partner holding the counterparty account, else the active
+// partner with the longest name, at least 7 characters long, written in the counterparty name; the company itself (its own transfers)
+// is no partner
+recognize (BankStatement s) + {
     partner(BankStatementLine l) <- (OVERRIDE
             (GROUP LAST Partner p ORDER p WHERE bankAccount(p, accountKey(counterpartyAccount(l))) AND active(p) AND NOT p = company(s)),
             (GROUP LAST Partner p ORDER length(name(p)), p WHERE active(p) AND NOT p = company(s) AND length(name(p)) >= 7
                                                                  AND strpos(upper(counterparty(l)), upper(name(p))) > 0))
-        WHERE bankStatement(l) = s AND NOT partner(l);
+        WHERE bankStatement(l) = s AND NOT partner(l) AND NOT readonly(l);
 }
 
 // a legal entity named as the counterparty, with the account of the line, saved in a session of its own: its form opens as a tab, the
@@ -44,8 +48,8 @@ newAccount 'Create account' (BankStatementLine l) {
 } IMAGE 'add.png';
 
 EXTEND FORM bankStatement
-    PROPERTIES(l) AFTER namePartner(l) newPartner TOOLBAR DISABLEIF posted(s) OR partner(l) OR NOT counterparty(l)
-    PROPERTIES(l) AFTER newPartner(l) newAccount TOOLBAR DISABLEIF posted(s) OR NOT partner(l) OR NOT counterpartyAccount(l)
+    PROPERTIES(l) AFTER namePartner(l) newPartner TOOLBAR DISABLEIF readonly(l) OR partner(l) OR NOT counterparty(l)
+    PROPERTIES(l) AFTER newPartner(l) newAccount TOOLBAR DISABLEIF NOT partner(l) OR NOT counterpartyAccount(l)
                                                                    OR counterpartyBankAccount(l) OR length(accountNumber(l)) > 30
     PROPERTIES(s) recognize SHOWIF NOT posted(s)
 ;

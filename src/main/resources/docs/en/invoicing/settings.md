@@ -15,7 +15,8 @@ The **Settings** form itself (**Configuration → Settings**) holds:
 - the **document-type** directories — **Bill types**, **Invoice types**, **Incoming payment types**, **Outgoing payment types** — each with its numerator, default partner, whether the **price includes taxes**, the payment/shipment behaviour, and (for returns) the **Return** flag and its linked **Return type** described in [Refunds and corrections](refunds-and-corrections.md);
 - the **Tax groups** directory;
 - the **Aging bucket** tab — the bounds of the [debt aging](debt-and-calendar.md) buckets (see below);
-- the **Skip converting debt to default currency** switch — when turned on, debt figures are kept in each document's own currency instead of being converted to the default currency.
+- the **Skip converting debt to default currency** switch — when turned on, debt figures are kept in each document's own currency instead of being converted to the default currency;
+- the **Search period for payments of bank statement lines (days)** — how many days before or after the date of a [bank statement](bank-statements.md) line a payment entered earlier is looked for; 5 days when it is empty.
 
 Each document type can also define a **default currency** that is substituted into its documents. This is separate from the system-wide **default currency**, which is the one debt figures are converted to (unless the switch above is on).
 

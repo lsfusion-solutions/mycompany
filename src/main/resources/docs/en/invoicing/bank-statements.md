@@ -2,11 +2,12 @@
 title: Bank statements
 ---
 
-A bank statement loads the operations of a company **bank account** from the file its bank exports, finds the [partners](../masterdata/partners.md) of the operations and creates [incoming](incoming-payments.md) and [outgoing payments](outgoing-payments.md) from them.
+A bank statement loads the operations of a company **bank account** from the file its bank exports, finds the [partners](../masterdata/partners.md) of the operations and turns them into [incoming](incoming-payments.md) and [outgoing payments](outgoing-payments.md): an operation whose payment is already in the system is linked to that payment, and a payment is created for each of the others.
 
 Bank statements are typically used to:
 
 - register the bank payments of a period at once instead of entering them one by one;
+- link the operations to the payments entered in advance — for example, with **“Register Payment”** on a bill — instead of creating them once more;
 - check that the operations of the file add up to the balances reported by the bank;
 - find the partner of each operation by its account number or its name.
 
@@ -22,9 +23,9 @@ Bank statements are typically used to:
 
 1. Open **“Bank statements”** and click **“Add”**.
 2. Select the **Company account**: the format of the account is filled in; choose another **Format** if needed.
-3. Click **“Import”** and choose the file exported by the bank. The lines are created, the partners are found, and for camt.053 and MT940 the balances and the date are filled in.
-4. Check the lines: set the missing partners, change the **Payment type** where needed (for example, for bank fees) and make sure the **Difference** is empty.
-5. Click **“Post”**: a payment is created for every line.
+3. Click **“Import”** and choose the file exported by the bank. The lines are created, the partners are found, the lines whose payments are already in the system are linked to them, and for camt.053 and MT940 the balances and the date are filled in.
+4. Check the lines: set the missing partners, choose the payment of the lines whose **Payment** cell is highlighted, change the **Payment type** where needed (for example, for bank fees) and make sure the **Difference** is empty.
+5. Click **“Post”**: a payment is created for every line that has none; the payments the lines are linked to stay as they are. When every line is linked to its payment, there is nothing to post: save the statement.
 
 ## Bank statement formats
 
@@ -86,9 +87,10 @@ The header holds:
 - **Number** and **Date** of the statement;
 - **Company account** — a bank account of a company; the **Company** and the **Currency** follow from it. Once the statement has lines, the account cannot be changed;
 - **Format** and the imported **File**, which can be opened from the statement;
-- **Balance**: **Opening balance** and **Closing balance**, **Turnover** — the sum of the lines, and **Difference** = closing balance − opening balance − turnover. A non-empty difference, highlighted in red, means that the lines do not explain the balances.
+- **Balance**: **Opening balance** and **Closing balance**, **Turnover** — the sum of the lines, and **Difference** = closing balance − opening balance − turnover. A non-empty difference, highlighted in red, means that the lines do not explain the balances;
+- **Posted** — set when every line of the statement has its payment (see “Posting” below).
 
-Each line holds the **Date**, the **Amount** (positive — money received, negative — money paid), the **Counterparty** and the **Counterparty account** as written in the file, the **Note**, the **Reference**, the **Partner**, the **Payment type** and, after posting, the **Payment**. Lines can also be added and edited by hand.
+Each line holds the **Date**, the **Amount** (positive — money received, negative — money paid), the **Counterparty** and the **Counterparty account** as written in the file, the **Note**, the **Reference**, the **Partner**, the **Payment type** and the **Payment** — the payment the line is linked to or the one created from it by posting. Lines can also be added and edited by hand; a line that has its payment is read-only.
 
 ![A bank statement imported from a camt.053 file](images/bank-statement-card.webp)
 
@@ -101,7 +103,7 @@ Select the **Company account** and the **Format** (otherwise the message *Select
 3. checks that the operations are in the currency of the account;
 4. adds a line per operation;
 5. for camt.053 and MT940 fills the **Opening balance** of the earliest day and the **Closing balance** of the latest day of the file, and sets the **Date** of the statement to the date of the closing balance; for CSV and Excel the date of the statement becomes the date of its last operation;
-6. finds the partners (see below) and shows *Import completed: N lines*.
+6. finds the partners and the payments entered before the statement (see below) and shows *Import completed: N lines*.
 
 Importing a file once more adds its operations again: the system does not look for operations already imported. To import a file anew, delete the lines first.
 
@@ -124,11 +126,11 @@ After the import, the **Partner** of each line without one is found:
 1. an active partner that has the **Counterparty account** among its bank accounts;
 2. else the active partner with the longest name (at least 7 characters) contained in the **Counterparty** name.
 
-The company of the statement is never taken as a partner. The partner of a line can also be chosen by hand; **“Recognize”** repeats the search for the lines that still have no partner.
+The company of the statement is never taken as a partner. The partner of a line can also be chosen by hand; **“Recognize”** repeats the search for the lines that still have no partner and no payment.
 
 For a counterparty that is not yet a partner:
 
-- **“Create partner”** creates a legal entity with the name and the account of the line and opens its card. Fill in the bank of the account on the accounts tab and save the card — the statement then finds the new partner.
+- **“Create partner”** creates a legal entity with the name and the account of the line and opens its card. Fill in the bank of the account on the accounts tab and save the card — the statement then repeats the search, as **“Recognize”** does, and finds the new partner.
 - **“Create account”** adds the counterparty account to the partner chosen in the line; the account is saved with the statement.
 
 A line without a partner can be posted too: its payment is created without a partner, which can be set in the payment later.
@@ -137,9 +139,33 @@ A line without a partner can be posted too: its payment is created without a par
 
 A line gets the first bank payment type that is not an internal payment — an incoming payment type for money received and an outgoing one for money paid. Change it where needed, for example to a bank fees or bank interest type. The payment type is required (*Payment type is not specified*).
 
+## Payments entered before the statement
+
+An operation of the bank may already have its payment in the system: an outgoing payment waiting in the **To pay** status, a payment registered with **“Register Payment”** on an invoice or a bill, the incoming payment of an internal transfer. The line of such an operation is linked to that payment, so that posting the statement does not create a second one.
+
+The **candidates** of a line are the payments that:
+
+- are of the company account of the statement and have the direction and the amount of the line;
+- are not canceled and are not linked to a line of any statement;
+- are dated within the search period before or after the date of the line — the **Search period for payments of bank statement lines (days)** of the [settings](settings.md), 5 days when it is empty;
+- have the partner of the line, unless the payment or the line has no partner.
+
+After the import, and with **“Recognize”**, a line without a payment is linked to the payment found for it unambiguously:
+
+1. the candidate whose **Number** is the **Reference** of the line. A bank returns the number an exported payment was sent with as the end-to-end reference;
+2. else the only candidate of the line. A line without a partner is linked this way only to a payment that has no partner either or is a transfer between the accounts of the company: the payment of another partner with the same amount is left for you to confirm.
+
+A line with several candidates is left to you. When two lines find the same payment — two equal operations and one payment entered before — the statement cannot be saved until you drop the payment in one of them. The **Payment** cell of a line that has candidates and no payment is highlighted: double-click it to see the candidates with their dates, partners and notes, select one and click **“Ok”**. The same window opens for a line that has its payment: **“Edit”** opens the card of the selected payment, another payment can be chosen instead, and **“Drop”** leaves the line without a payment — the payment it had stays in the system as it is. **“Recognize”** links a line left without a payment again when its payment is found unambiguously. A linked line needs no partner of its own.
+
+![The payments a line can be linked to](images/bank-statement-payments.webp)
+
+A statement changes nothing in the payments its lines are linked to: their status, date and other fields stay as they were entered.
+
+For a transfer between two accounts of the company, post the statement of the sending account first — when the transfer was not entered in advance, with an internal payment type in the **Payment type** of its line and, with several companies, the receiving company as its **Partner**. The incoming payment created automatically from the outgoing one (see [Outgoing payments](outgoing-payments.md)) is then found for the line of the statement of the receiving account. Deleting the outgoing payment cancels that incoming payment — also when a line of the statement of the receiving account is linked to it: drop the link of that line then.
+
 ## Posting
 
-Click **“Post”**. The statement is saved and a payment in status **Done** is created for every line:
+Click **“Post”**. The statement is saved, and a payment in status **Done** is created for every line that has none:
 
 - an [incoming payment](incoming-payments.md) for a positive amount, an [outgoing payment](outgoing-payments.md) for a negative one;
 - with the company, the company account and its currency, the partner, the date, the amount, the payment type, the note and the reference of the line;
@@ -147,11 +173,18 @@ Click **“Post”**. The statement is saved and a payment in status **Done** is
 
 As with any payment, a payment whose **Reference** contains the number of a document of its partner is matched with that document automatically (see [Incoming payments](incoming-payments.md)).
 
-A posted statement is read-only; the **Payment** column opens the payment of a line.
+The payments the lines are linked to are not changed.
+
+A line is posted when it has its payment, and a statement is **Posted** when every line of it has. **“Post”** is shown while there are lines without a payment; a statement whose lines are all linked to payments is posted as soon as it is saved. A line that has its payment cannot be edited or deleted; to open the payment, double-click its **Payment** cell and click **“Edit”**. The card of the payment shows its **Bank statement**, which opens from there; the lists of payments have this column too.
 
 ![A posted bank statement](images/bank-statement-posted.webp)
 
-**“Unpost”** asks for confirmation (*All payments of the statement will be deleted. Continue ?*), deletes the payments of the statement together with their matching with documents, and returns the statement to editing. A line that has a payment cannot be deleted (*You cannot delete the line from which the payment was created*).
+A statement is not unposted as a whole: each line follows its own payment.
+
+- To correct what a line was posted as, open its payment and change it there.
+- To post a line anew, delete its payment in the list of incoming or outgoing payments, or detach the payment with **“Drop”** — a canceled payment, for example. The line can be edited again, and **“Post”** creates a new payment for it.
+
+A posted statement cannot be deleted; deleting a statement leaves the payments of its lines in the system.
 
 ## FAQ
 
@@ -174,3 +207,11 @@ Check the column numbers of the format — the **Date** column first — and the
 #### The Difference is not empty
 
 The lines do not add up to the balances: some rows of the file were skipped, lines were added or deleted by hand, or the balances entered by hand cover another period.
+
+#### How to undo the posting of a statement
+
+There is no action that unposts a statement. Delete the payments that should not have been created in the lists of incoming and outgoing payments — or correct them there. A line whose payment was deleted has no payment again: it can be edited, deleted or posted anew.
+
+#### A line was not linked to its payment
+
+Check that the payment is of the account of the statement, has the amount of the line, is not canceled and is not linked to another line; that its date is within the search period and its partner is the partner of the line. A line with several candidates and a line without a partner whose candidate has one are not linked automatically: choose the payment in the highlighted **Payment** cell.

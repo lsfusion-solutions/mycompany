@@ -12,7 +12,7 @@ Detailed instructions are provided on separate pages:
 - [Incoming payments](incoming-payments.md)
 - [Outgoing payments](outgoing-payments.md)
 
-Payments can also be created from a [bank statement](bank-statements.md): the operations of the file of the bank become incoming and outgoing payments.
+Payments can also be created from a [bank statement](bank-statements.md): the operations of the file of the bank become incoming and outgoing payments, and an operation whose payment is already entered is linked to that payment.
 
 ## Payments matching
 

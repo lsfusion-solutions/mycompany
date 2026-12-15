@@ -168,7 +168,7 @@ The **“Match by amount”** button matches all the payments shown in the upper
 
 ## Linking to an outgoing payment
 
-If the payment type has a linked outgoing type, a posted incoming payment shows a **"Create outgoing payment"** action (or creates one automatically when the type has **Automatically create outgoing payment** set). This drives internal transfers between your own accounts — an incoming "transfer in" paired with an outgoing "transfer out".
+If the payment type has a linked outgoing type, a posted incoming payment shows a **"Create outgoing payment"** action (or creates one automatically when the type has **Automatically create outgoing payment** set). This drives internal transfers between your own accounts — an incoming "transfer in" paired with an outgoing "transfer out". The outgoing payment takes the date of the incoming one; a payment created automatically also follows later changes of that date.
 
 ## Finding “not matched” payments
 

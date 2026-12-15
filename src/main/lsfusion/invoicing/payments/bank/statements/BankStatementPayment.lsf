@@ -1,22 +1,72 @@
 MODULE BankStatementPayment;
 
-REQUIRE BankStatement, Payment, OutgoingPayment;
+REQUIRE BankStatementMatch, IncomingPaymentLedger, OutgoingPaymentLedger;
 
 NAMESPACE Invoicing;
 
-// the payment a line is posted as, and the line of a payment
+// the payment of a line: one entered before the statement and linked to the line, or the one created by posting the statement; a line
+// with a payment is read-only, a payment is the payment of one line
 payment = DATA Payment (BankStatementLine) INDEXED;
 numberPayment 'Payment' (BankStatementLine l) = number(payment(l));
+readonly (BankStatementLine l) += TRUE IF payment(l);
 
 bankStatementLine (Payment p) = GROUP AGGR BankStatementLine l BY payment(l);
+bankStatement (Payment p) = bankStatement(bankStatementLine(p));
 
-// the payments are deleted by unposting the statement, the lines they were created from stay
-CONSTRAINT DROPPED(BankStatementLine l IS BankStatementLine) AND PREV(payment(l))
-    MESSAGE 'You cannot delete the line from which the payment was created';
+// a line is to be posted until it has its payment - a zero amount needs none - and the statement is posted when it has lines and none
+// of them is to be posted
+countToPost (BankStatement s) = GROUP SUM 1 IF NOT amount(BankStatementLine l) = 0 AND NOT payment(l) BY bankStatement(l);
+posted (BankStatement s) += countBankStatementLine(s) AND NOT countToPost(s);
 
+// a payment entered before the statement is looked for within this number of days before and after the date of a line
+bankStatementPaymentDays 'Search period for payments of bank statement lines (days)' = DATA INTEGER () PREREAD;
+
+EXTEND FORM options PROPERTIES() bankStatementPaymentDays;
+DESIGN options { commons { MOVE PROPERTY(bankStatementPaymentDays()); } }
+
+// the candidates of a line: the payments of the account of the statement with the direction and the amount of the line, not canceled and
+// not linked to a line yet, with the partner of the line unless the payment or the line has none, dated around the date of the line
+candidate (BankStatementLine l, Payment p) = companyAccount(p) = account(bankStatement(l)) AND signedAmount(p) = amount(l) AND NOT canceled(p)
+    AND NOT partner(p) != partner(l) AND NOT bankStatementLine(p)
+    AND dateTime(p) >= DATETIME(subtract(date(l), OVERRIDE bankStatementPaymentDays(), 5))
+    AND dateTime(p) < DATETIME(sum(date(l), (OVERRIDE bankStatementPaymentDays(), 5) + 1));
+countCandidates (BankStatementLine l) = GROUP SUM 1 IF candidate(l, Payment p);
+
+// the lines without a payment are linked to the payments found for them: to the candidate with the number written in the reference of
+// the line - the bank returns there the number an exported payment was sent with, in upper case by some - the other lines to their
+// only candidate. A line without a partner takes its only candidate when the payment has no partner either or is a transfer of the
+// company itself: the payment of another partner with the same amount is a guess, left to the user
+recognize (BankStatement s) + {
+    payment(BankStatementLine l) <- (GROUP LAST Payment p ORDER p WHERE candidate(l, p) AND upper(number(p)) = upper(reference(l)))
+        WHERE bankStatement(l) = s AND NOT payment(l);
+
+    payment(BankStatementLine l) <- GROUP LAST Payment p ORDER p WHERE candidate(l, p) AND (partner(l) OR NOT partner(p) OR partner(p) = company(s))
+        WHERE bankStatement(l) = s AND NOT payment(l) AND countCandidates(l) = 1;
+}
+
+// the payment of a line is chosen among its candidates, opened from there, or dropped
+changePayment (BankStatementLine l) {
+    IF payment(l) OR countCandidates(l) THEN
+        DIALOG dialogPayments OBJECTS p = payment(l) CHANGE FILTERS candidate(l, p) OR p = payment(l);
+}
+
+// a line that has candidates and no payment is highlighted
 EXTEND FORM bankStatement
-    PROPERTIES(l) numberPayment ON CHANGE { edit(payment(l)); }
+    PROPERTIES(l) numberPayment ON CHANGE changePayment(l)
+                  BACKGROUND RGB(255,255,212) IF countCandidates(l) AND NOT payment(l)
 ;
+
+// the statement of a payment is shown in the card of the payment, where it opens from, and in the lists of payments
+numberDateBankStatement 'Bank statement' (Payment p) = numberDate(bankStatement(p));
+
+EXTEND FORM incomingPayment PROPERTIES(p) numberDateBankStatement ON CHANGE { edit(bankStatement(p)); } SHOWIF bankStatement(p);
+DESIGN incomingPayment { footer { MOVE PROPERTY(numberDateBankStatement(p)); } }
+EXTEND FORM outgoingPayment PROPERTIES(p) numberDateBankStatement ON CHANGE { edit(bankStatement(p)); } SHOWIF bankStatement(p);
+DESIGN outgoingPayment { footer { MOVE PROPERTY(numberDateBankStatement(p)); } }
+
+EXTEND FORM incomingPayments PROPERTIES(p) READONLY numberDateBankStatement;
+EXTEND FORM outgoingPayments PROPERTIES(p) READONLY numberDateBankStatement;
+EXTEND FORM payments PROPERTIES(p) READONLY numberDateBankStatement;
 
 // the statements are listed next to the payments
 NAVIGATOR {

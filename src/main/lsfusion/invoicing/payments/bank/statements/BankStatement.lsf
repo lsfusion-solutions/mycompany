@@ -12,6 +12,8 @@ number 'Number' = DATA STRING[50] (BankStatement) IN id CHARWIDTH 10;
 date 'Date' = DATA DATE (BankStatement) NONULL IN id;
 date(BankStatement s) <- currentDate() WHEN SET(s IS BankStatement);
 
+numberDate 'Description' (BankStatement s) = CONCAT ' ', number(s), '(' + date(s) + ')';
+
 account = DATA BankAccount (BankStatement) NONULL;
 nameAccount 'Company account' (BankStatement s) = name(account(s)) IN id;
 
@@ -38,9 +40,6 @@ openingBalance 'Opening balance' = DATA NUMERIC[14,2] (BankStatement);
 closingBalance 'Closing balance' = DATA NUMERIC[14,2] (BankStatement);
 
 note 'Note' = DATA ISTRING[200] (BankStatement) CHARWIDTH 25;
-
-// the lines are turned into payments: the statement is read-only until it is unposted
-posted 'Posted' = DATA BOOLEAN (BankStatement);
 
 // lines
 CLASS BankStatementLine 'Bank statement line';
@@ -77,6 +76,10 @@ namePartner 'Partner' (BankStatementLine l) = name(partner(l));
 // the account of the partner the money came from or went to
 counterpartyBankAccount (BankStatementLine l) = bankAccount(partner(l), accountKey(counterpartyAccount(l)));
 
+// what the lines are posted as is defined by the modules: when a line is read-only and when the statement is posted
+readonly = ABSTRACT BOOLEAN (BankStatementLine);
+posted 'Posted' = ABSTRACT BOOLEAN (BankStatement);
+
 // totals
 amount 'Turnover' (BankStatement s) = GROUP SUM amount(BankStatementLine l) BY bankStatement(l);
 difference 'Difference' (BankStatement s) = (closingBalance(s) (-) openingBalance(s) (-) amount(s)) IF openingBalance(s) AND closingBalance(s);
@@ -84,15 +87,15 @@ difference 'Difference' (BankStatement s) = (closingBalance(s) (-) openingBalanc
 // forms
 FORM bankStatement 'Bank statement'
     OBJECTS s = BankStatement PANEL
-    PROPERTIES(s) READONLYIF posted(s) number, date, nameFormat, openingBalance, closingBalance, note
+    PROPERTIES(s) number, date, nameFormat, openingBalance, closingBalance, note
     PROPERTIES(s) READONLY nameCompany, nameCurrency, fileName, file, amount,
                            difference BACKGROUND RGB(255,212,212) IF difference(s)
 
     OBJECTS l = BankStatementLine
     PROPERTIES(l) READONLY index
-    PROPERTIES(l) READONLYIF posted(s) date, amount, counterparty, counterpartyAccount, note, reference
-    PROPERTIES(l) READONLYIF posted(s) namePartner
-    PROPERTIES(l) READONLYIF posted(s) NEW, DELETE
+    PROPERTIES(l) READONLYIF readonly(l) date, amount, counterparty, counterpartyAccount, note, reference
+    PROPERTIES(l) READONLYIF readonly(l) namePartner
+    PROPERTIES(l) NEW, DELETE DISABLEIF readonly(l)
     ORDERS index(l)
     FILTERS bankStatement(l) = s
 
@@ -100,7 +103,7 @@ FORM bankStatement 'Bank statement'
 ;
 
 DESIGN bankStatement {
-    caption = badged('Bank statement', (CONCAT ' ', number(s), '(' + date(s) + ')'));
+    caption = badged('Bank statement', numberDate(s));
     OBJECTS {
         NEW header {
             horizontal = TRUE;
@@ -159,7 +162,7 @@ FORM bankStatements 'Bank statements'
 
 // the lines are in the currency of the account they are imported or entered for: the account of a statement keeps the lines it has
 EXTEND FORM bankStatement
-    PROPERTIES(s) READONLYIF posted(s) OR (countBankStatementLine(s) AND account(s)) nameAccount
+    PROPERTIES(s) READONLYIF countBankStatementLine(s) AND account(s) nameAccount
     PROPERTIES(s) READONLY posted
 ;
 

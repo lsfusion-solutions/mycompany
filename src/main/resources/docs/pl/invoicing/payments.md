@@ -12,7 +12,7 @@ Szczegółowe instrukcje są na osobnych stronach:
 - [Płatności przychodzące](incoming-payments.md)
 - [Płatności wychodzące](outgoing-payments.md)
 
-Płatności można też tworzyć z [wyciągu bankowego](bank-statements.md): operacje z pliku banku stają się płatnościami przychodzącymi i wychodzącymi.
+Płatności można też tworzyć z [wyciągu bankowego](bank-statements.md): operacje z pliku banku stają się płatnościami przychodzącymi i wychodzącymi, a operacja, której płatność jest już wprowadzona, zostaje z tą płatnością powiązana.
 
 ## Dopasowanie płatności
 

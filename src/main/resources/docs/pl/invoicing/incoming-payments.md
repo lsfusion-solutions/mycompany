@@ -164,7 +164,7 @@ Przycisk **„Rozlicz według kwoty”** rozlicza naraz wszystkie płatności po
 
 ## Powiązanie z płatnością wychodzącą
 
-Jeśli typ płatności ma powiązany typ wychodzący, zaksięgowana płatność przychodząca pokazuje akcję **„Utwórz płatność wychodzącą”** (lub tworzy ją automatycznie, gdy typ ma ustawione **Automatycznie utwórz płatność wychodzącą**). Obsługuje to przelewy wewnętrzne między Twoimi własnymi kontami — przychodzący „wpływ przelewu” w parze z wychodzącym „wypływem przelewu”.
+Jeśli typ płatności ma powiązany typ wychodzący, zaksięgowana płatność przychodząca pokazuje akcję **„Utwórz płatność wychodzącą”** (lub tworzy ją automatycznie, gdy typ ma ustawione **Automatycznie utwórz płatność wychodzącą**). Obsługuje to przelewy wewnętrzne między Twoimi własnymi kontami — przychodzący „wpływ przelewu” w parze z wychodzącym „wypływem przelewu”. Płatność wychodząca otrzymuje datę płatności przychodzącej; utworzona automatycznie przejmuje także jej późniejsze zmiany.
 
 ## Wyszukiwanie płatności „nierozliczonych”
 

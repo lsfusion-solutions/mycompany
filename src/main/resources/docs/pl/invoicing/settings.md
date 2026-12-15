@@ -13,7 +13,8 @@ Sam formularz **„Ustawienia”** (**„Konfiguracja” → „Ustawienia”**)
 - katalogi **typów dokumentów** — **typy faktur zakupu**, **typy faktur**, **typy płatności przychodzących**, **typy płatności wychodzących** — każdy z numeratorem, partnerem domyślnym, ustawieniem, czy **cena zawiera podatki**, zachowaniem płatności/wydań oraz (dla zwrotów) flagą **„Zwrot”** i powiązanym polem **„Typ zwrotu”**, opisanymi w sekcji [Zwroty i korekty](refunds-and-corrections.md);
 - katalog **grup podatków**;
 - zakładkę **„Przedział wiekowania”** — granice przedziałów raportu [wiekowania zadłużenia](debt-and-calendar.md) (zobacz poniżej);
-- przełącznik **„Pomiń konwersję długu na domyślną walutę”** — po włączeniu wartości długu są utrzymywane w walucie własnej każdego dokumentu, zamiast być przeliczane na walutę domyślną.
+- przełącznik **„Pomiń konwersję długu na domyślną walutę”** — po włączeniu wartości długu są utrzymywane w walucie własnej każdego dokumentu, zamiast być przeliczane na walutę domyślną;
+- **„Okres wyszukiwania płatności dla pozycji wyciągu bankowego (dni)”** — ile dni przed datą pozycji [wyciągu bankowego](bank-statements.md) lub po niej szukana jest płatność wprowadzona wcześniej; 5 dni, gdy pole jest puste.
 
 Każdy typ dokumentu może również określać **walutę domyślną** podstawianą do jego dokumentów. Jest to niezależne od ogólnosystemowej **waluty domyślnej**, na którą przeliczane są wartości długu (o ile nie włączono przełącznika powyżej).
 

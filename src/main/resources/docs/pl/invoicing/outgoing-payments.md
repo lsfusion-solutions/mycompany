@@ -139,7 +139,7 @@ Przycisk **„Rozlicz według kwoty”** rozlicza naraz wszystkie płatności po
 
 ## Powiązanie z płatnością przychodzącą
 
-Jeśli typ płatności ma powiązany typ przychodzący, płatność wychodząca w statusie **„Do zapłaty”** pokazuje akcję **„Utwórz przychodzącą płatność”** (albo tworzy ją automatycznie, gdy typ ma ustawione **„Automatycznie utwórz przychodzącą płatność”**). W ten sposób rejestruje się przelewy wewnętrzne — „przelew wychodzący” w parze z „przelewem przychodzącym”.
+Jeśli typ płatności ma powiązany typ przychodzący, płatność wychodząca w statusie **„Do zapłaty”** pokazuje akcję **„Utwórz przychodzącą płatność”** (albo tworzy ją automatycznie, gdy typ ma ustawione **„Automatycznie utwórz przychodzącą płatność”**). W ten sposób rejestruje się przelewy wewnętrzne — „przelew wychodzący” w parze z „przelewem przychodzącym”. Płatność przychodząca otrzymuje datę płatności wychodzącej; utworzona automatycznie przejmuje także jej późniejsze zmiany.
 
 ## Wyszukiwanie płatności „nierozliczonych”
 
