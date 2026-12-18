@@ -314,6 +314,7 @@ NAVIGATOR {
 clone ABSTRACT LIST (Bill, Bill);
 clone (Bill to, Bill from) + {
     type(to) <- type(from);
+    taxIncluded(to) <- taxIncluded(from);
     vendor(to) <- vendor(from);
     vendorAccount(to) <- vendorAccount(from);
     company(to) <- company(from);
@@ -322,9 +323,12 @@ clone (Bill to, Bill from) + {
     FOR bill(BillLine l) = from INLINE NEW nl = BillLine DO {
         bill(nl) <- to;
         item(nl) <- item(l);
+        description(nl) <- description(l);
         quantity(nl) <- quantity(l);
         price(nl) <- price(l);
+        untaxedAmount(nl) <- untaxedAmount(l);
         in(nl, Tax t) <- in(l, t);
+        taxAmount(Tax t, nl) <- taxAmount(t, l);
     }
 }
 

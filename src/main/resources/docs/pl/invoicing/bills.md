@@ -139,7 +139,7 @@ Statusy wpływają na możliwość edycji oraz dostępność wydruków. Wewnętr
 
 Możesz również bezpośrednio przełączać te flagi przyciskami w grupie statusów oraz zablokować dokument przed edycją ręcznym przełącznikiem blokady na karcie.
 
-Akcja **„Kopiuj”** tworzy nową fakturę zakupu w stanie „Projekt” z tym samym dostawcą i firmą (wraz z ich kontami), typem, notatką i liniami (daty i kod wewnętrzny dostawcy nie są kopiowane).
+Akcja **„Kopiuj”** tworzy nową fakturę zakupu w stanie „Projekt” z tym samym dostawcą i firmą (wraz z ich kontami), umową, typem, notatką i liniami (daty i kod wewnętrzny dostawcy nie są kopiowane).
 
 Faktury zakupu można także tworzyć programowo przez punkt końcowy importu HTTP JSON (`importBill`), niezależnie od opisanego wyżej importu z pliku/GPT.
 

@@ -71,7 +71,7 @@ Faktura przechodzi przez **„Projekt” → „Do zapłaty” → „Opłacono�
 
 Akcje **„Oznacz jako Do zrobienia”** i **„Anuluj”** są także dostępne jako operacje grupowe na liście faktur.
 
-Akcja **„Kopiuj”** tworzy nową fakturę w stanie „Projekt” z tym samym klientem i firmą (wraz z ich kontami), typem, kodem wewnętrznym klienta, notatką i liniami.
+Akcja **„Kopiuj”** tworzy nową fakturę w stanie „Projekt” z tym samym klientem i firmą (wraz z ich kontami), umową, typem, kodem wewnętrznym klienta, notatką i liniami.
 
 ### Powiązanie z wydaniem
 
