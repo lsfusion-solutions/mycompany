@@ -1,0 +1,82 @@
+MODULE PaymentFileFormat;
+
+REQUIRE InvoicingSettings, BankAccount, Company;
+
+NAMESPACE Invoicing;
+
+// what the payments of a company account are exported to for the bank to execute; a type, its settings in the format and its writer
+// are added by its module
+CLASS PaymentFileType 'File type';
+name '{Name}' (PaymentFileType t) = caption(t) IF t IS PaymentFileType CHARWIDTH 15;
+
+// a text file has an encoding
+text = ABSTRACT CASE BOOLEAN (PaymentFileType);
+
+// how the bank of a company account takes its payments: the type of the file and the settings of the type
+CLASS PaymentFileFormat 'Payment file format';
+TABLE paymentFileFormat (PaymentFileFormat);
+
+name '{Name}' = DATA ISTRING[100] (PaymentFileFormat) NONULL IN id CHARWIDTH 20;
+
+type = DATA PaymentFileType (PaymentFileFormat) NONULL;
+nameType 'File type' (PaymentFileFormat f) = name(type(f));
+
+// stringToFile takes STRING[10], so the charset is kept within it: Cp1251, Cp1250, UTF-8...
+charset 'Charset' = DATA STRING[10] (PaymentFileFormat) CHARWIDTH 10;
+charset(PaymentFileFormat f) <- r'UTF-8' WHEN SET(f IS PaymentFileFormat);
+
+CONSTRAINT text(type(PaymentFileFormat f)) AND NOT charset(f)
+    MESSAGE 'The charset of a text payment file format is not set';
+
+FORM paymentFileFormat 'Payment file format'
+    OBJECTS f = PaymentFileFormat PANEL
+    PROPERTIES(f) name, nameType, charset SHOWIF text(type(f))
+
+    EDIT PaymentFileFormat OBJECT f
+;
+
+DESIGN paymentFileFormat {
+    OBJECTS {
+        NEW file {
+            caption = 'File';
+            horizontal = TRUE;
+            MOVE PROPERTY(name(f)) { notNull = TRUE; }
+            MOVE PROPERTY(nameType(f)) { notNull = TRUE; }
+            MOVE PROPERTY(charset(f));
+        }
+    }
+}
+
+FORM paymentFileFormats 'Payment file formats'
+    OBJECTS f = PaymentFileFormat
+    PROPERTIES(f) READONLY name, nameType
+    PROPERTIES(f) NEWSESSION NEW, EDIT, DELETE
+
+    LIST PaymentFileFormat OBJECT f
+;
+
+NAVIGATOR {
+    invoicing {
+        Invoicing.settings {
+            NEW paymentFileFormats;
+        }
+    }
+}
+
+// the format the payments of a company account are exported in
+paymentFormat 'Payment file format' = DATA PaymentFileFormat (BankAccount);
+namePaymentFormat 'Payment file format' (BankAccount a) = name(paymentFormat(a));
+
+EXTEND FORM account
+    PROPERTIES(a) namePaymentFormat SHOWIF holder(a) IS Company
+;
+
+DESIGN account {
+    OBJECTS {
+        NEW payments AFTER bank {
+            caption = 'Payments';
+            horizontal = TRUE;
+            MOVE PROPERTY(namePaymentFormat(a));
+        }
+    }
+}

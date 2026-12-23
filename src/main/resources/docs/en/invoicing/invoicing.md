@@ -31,6 +31,7 @@ Sections:
   - [Incoming payments](incoming-payments.md)
   - [Outgoing payments](outgoing-payments.md)
   - [Bank statements](bank-statements.md)
+  - [Export payments to the bank](payment-export.md)
 - [Debt and payment calendar](debt-and-calendar.md)
 - [Taxes](taxes.md)
 - [Cost distribution](bill-cost.md)
@@ -85,7 +86,7 @@ The "Invoicing" section contains the groups:
 - **Operations** — [Bills](bills.md), [Invoices](invoices.md), [Incoming payments](incoming-payments.md), [Outgoing payments](outgoing-payments.md), [Bank statements](bank-statements.md), and Customs declarations.
 - **Processes** — [Mobile bill](mobile-bills.md).
 - **Reporting** — [Payment calendar](debt-and-calendar.md), [Debt aging](debt-and-calendar.md), [Reconciliation statement](debt-and-calendar.md), Payments, Bills report, Invoices report.
-- **Configuration** — the **Settings** form, [Taxes](taxes.md), Payment terms, Banks, Accounts (bank + cash), Analytic accounts, [Bank statement formats](bank-statements.md).
+- **Configuration** — the **Settings** form, [Taxes](taxes.md), Payment terms, Banks, Accounts (bank + cash), Analytic accounts, [Bank statement formats](bank-statements.md), [Payment file formats](payment-export.md).
 
 ![The "Invoicing" section in the navigator with expanded groups](images/invoicing-nav.webp)
 

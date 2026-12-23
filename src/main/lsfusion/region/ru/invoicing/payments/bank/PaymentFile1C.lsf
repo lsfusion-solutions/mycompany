@@ -1,0 +1,116 @@
+MODULE PaymentFile1C;
+
+REQUIRE OutgoingPaymentExport, PartnerRu, LegalEntityRu, BankRu, DefaultData;
+
+NAMESPACE Invoicing;
+
+// 1CClientBankExchange: the text format the Russian client-bank systems import payment orders from - a header and a
+// 'СекцияДокумент=Платежное поручение' section per payment. The bank code (id) of a Russian bank is its БИК
+EXTEND CLASS PaymentFileType {
+    clientBank1C '1CClientBankExchange'
+}
+text(PaymentFileType t) += WHEN t = PaymentFileType.clientBank1C THEN TRUE;
+
+WHEN LOCAL SETCHANGED(type(PaymentFileFormat f)) AND type(f) = PaymentFileType.clientBank1C AND NOT CHANGED(charset(f)) DO
+    charset(f) <- r'Cp1251';
+
+// the file declares Кодировка=Windows or DOS, so only these two encodings are taken
+CONSTRAINT type(PaymentFileFormat f) = PaymentFileType.clientBank1C AND charset(f)
+    AND NOT (charset(f) = r'Cp1251' OR charset(f) = r'Cp866')
+    MESSAGE '1CClientBankExchange принимает кодировку Cp1251 или Cp866';
+
+// the format is line-oriented: a line break inside a value would start a new key or section
+line1C (TEXT s) = regexpReplace(s, r'[\r\n]+', ' ', r'g');
+
+party1C (Partner pt) = CONCAT ' ', r'ИНН' + ' ' + line1C(inn(pt)), line1C(name(pt));
+
+// the document number: the last six digits of the payment number (762-П takes up to six, not zero)
+numberDigits1C (OutgoingPayment p) = substrFrom(regexpReplace(number(p), r'\D', '', r'g'),
+                                                length(regexpReplace(number(p), r'\D', '', r'g')) - 5);
+number1C (OutgoingPayment p) = OVERRIDE (LONG(numberDigits1C(p)) IF LONG(numberDigits1C(p)) > 0), 1;
+count1C (BankAccount a, LONG n, DATE d) = GROUP SUM 1 IF exportAccount(OutgoingPayment p) = a AND number1C(p) = n AND date(p) = d;
+
+document1C (OutgoingPayment p) = CONCAT '\r\n',
+    r'СекцияДокумент=Платежное поручение',
+    r'Номер=' + number1C(p),
+    r'Дата=' + toChar(date(p), r'dd.mm.yyyy'),
+    r'Сумма=' + amount(p),
+    r'ПлательщикСчет=' + number(companyAccount(p)),
+    r'Плательщик=' + party1C(company(p)),
+    r'ПлательщикИНН=' + line1C(inn(company(p))),
+    r'ПлательщикКПП=' + line1C(kpp(company(p))),
+    r'Плательщик1=' + line1C(name(company(p))),
+    r'ПлательщикРасчСчет=' + number(companyAccount(p)),
+    r'ПлательщикБанк1=' + line1C(name(bank(companyAccount(p)))),
+    r'ПлательщикБанк2=' + line1C(city(bank(companyAccount(p)))),
+    r'ПлательщикБИК=' + line1C(id(bank(companyAccount(p)))),
+    r'ПлательщикКорсчет=' + line1C(correspondentAccount(bank(companyAccount(p)))),
+    r'ПолучательСчет=' + number(partnerAccount(p)),
+    r'Получатель=' + party1C(partner(p)),
+    r'ПолучательИНН=' + line1C(inn(partner(p))),
+    r'ПолучательКПП=' + line1C(kpp(partner(p) AS LegalEntity)),
+    r'Получатель1=' + line1C(name(partner(p))),
+    r'ПолучательРасчСчет=' + number(partnerAccount(p)),
+    r'ПолучательБанк1=' + line1C(name(bank(partnerAccount(p)))),
+    r'ПолучательБанк2=' + line1C(city(bank(partnerAccount(p)))),
+    r'ПолучательБИК=' + line1C(id(bank(partnerAccount(p)))),
+    r'ПолучательКорсчет=' + line1C(correspondentAccount(bank(partnerAccount(p)))),
+    r'ВидОплаты=01',
+    r'Очередность=5',
+    r'НазначениеПлатежа=' + (OVERRIDE ISTRING[210](line1C(exportTitle(p))), r'-'),
+    r'КонецДокумента';
+
+writeFile(BankAccount a) + WHEN type(paymentFormat(a)) = PaymentFileType.clientBank1C THEN {
+    // the file takes only RUB payment orders, both banks must have the Russian bank code, and 762-П wants the payer's ИНН
+    IF NOT id(bank(a)) THEN {
+        MESSAGE 'Не указан БИК банка компании';
+        RETURN;
+    }
+    IF (GROUP SUM 1 IF exportAccount(OutgoingPayment p) = a AND NOT inn(company(p))) THEN {
+        MESSAGE 'Не указан ИНН компании';
+        RETURN;
+    }
+    exportProblems() <- GROUP CONCAT number(OutgoingPayment p), ', ' ORDER dateTime(p), p
+                            WHERE exportAccount(p) = a AND NOT id(bank(partnerAccount(p)));
+    IF exportProblems() THEN {
+        MESSAGE 'Не указан БИК банка контрагента' + ': ' + exportProblems();
+        RETURN;
+    }
+    exportProblems() <- GROUP CONCAT number(OutgoingPayment p), ', ' ORDER dateTime(p), p
+                            WHERE exportAccount(p) = a AND NOT id(exportCurrency(p)) = r'RUB';
+    IF exportProblems() THEN {
+        MESSAGE 'В 1CClientBankExchange выгружаются только платежи в RUB' + ': ' + exportProblems();
+        RETURN;
+    }
+    // two payment orders of one file must not share Номер and Дата (the client-bank identifies documents by them)
+    exportProblems() <- GROUP CONCAT number(OutgoingPayment p), ', ' ORDER dateTime(p), p
+                            WHERE exportAccount(p) = a AND count1C(a, number1C(p), date(p)) > 1;
+    IF exportProblems() THEN {
+        MESSAGE 'Два платежных поручения получают одинаковые номер документа (он выводится из последних шести цифр номера платежа) и дату' + ': ' + exportProblems();
+        RETURN;
+    }
+    resultFile() <- NULL;
+    stringToFile((CONCAT '\r\n',
+        r'1CClientBankExchange',
+        r'ВерсияФормата=1.02',
+        r'Кодировка=' + (IF isISubstring(charset(paymentFormat(a)), r'866') THEN r'DOS' ELSE r'Windows'),
+        r'Отправитель=MyCompany',
+        r'ДатаСоздания=' + toChar(currentDate(), r'dd.mm.yyyy'),
+        r'ВремяСоздания=' + toChar(currentDateTime(), r'hh24:mi:ss'),
+        r'ДатаНачала=' + toChar((GROUP MIN date(OutgoingPayment p) IF exportAccount(p) = a), r'dd.mm.yyyy'),
+        r'ДатаКонца=' + toChar((GROUP MAX date(OutgoingPayment p) IF exportAccount(p) = a), r'dd.mm.yyyy'),
+        r'РасчСчет=' + number(a),
+        (GROUP CONCAT document1C(OutgoingPayment p), '\r\n' ORDER dateTime(p), p WHERE exportAccount(p) = a),
+        r'КонецФайла'),
+        charset(paymentFormat(a)), r'txt');
+    paymentFile() <- resultFile();
+    paymentFileName() <- STRING[100](CONCAT '-', r'1c', number(a), toChar(currentDate(), r'yyyymmdd'));
+}
+
+loadDefaultData () + {
+    NEW f = PaymentFileFormat {
+        name(f) <- '1CClientBankExchange';
+        type(f) <- PaymentFileType.clientBank1C;
+        charset(f) <- r'Cp1251';
+    }
+}

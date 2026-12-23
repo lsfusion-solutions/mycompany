@@ -1,0 +1,9 @@
+MODULE OutgoingPaymentExportPl;
+
+REQUIRE OutgoingPaymentExport, KSeFBill;
+
+NAMESPACE Invoicing;
+
+// from 1 January 2027 art. 108g of the VAT act wants the KSeF number of the paid invoice in the transfer between VAT payers:
+// a bill received from KSeF goes into the title of the transfer by its KSeF number
+exportPaymentReference(Bill b) += WHEN KSeF.fakturaNumber(b) THEN ISTRING[100](KSeF.fakturaNumber(b));

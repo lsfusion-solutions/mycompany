@@ -31,6 +31,7 @@ Sekcje:
   - [Płatności przychodzące](incoming-payments.md)
   - [Płatności wychodzące](outgoing-payments.md)
   - [Wyciągi bankowe](bank-statements.md)
+  - [Eksport płatności do banku](payment-export.md)
 - [Dług i kalendarz płatności](debt-and-calendar.md)
 - [Podatki](taxes.md)
 - [Alokacja kosztów](bill-cost.md)
@@ -86,7 +87,7 @@ Sekcja „Fakturowanie” zawiera grupy:
 - **Operacje** — [faktury zakupu](bills.md), [faktury](invoices.md), [płatności przychodzące](incoming-payments.md), [płatności wychodzące](outgoing-payments.md), [wyciągi bankowe](bank-statements.md) oraz deklaracje celne.
 - **Procesy** — [mobilna faktura zakupu](mobile-bills.md).
 - **Raportowanie** — [kalendarz płatności](debt-and-calendar.md), [wiekowanie zadłużenia](debt-and-calendar.md), [uzgodnienie sald](debt-and-calendar.md), Płatności, Raport faktur zakupu, Raport faktur.
-- **Konfiguracja** — formularz **„Ustawienia”**, [podatki](taxes.md), Warunki płatności, Banki, Konta (bankowe + kasowe), Konta analityczne, [Formaty wyciągów bankowych](bank-statements.md).
+- **Konfiguracja** — formularz **„Ustawienia”**, [podatki](taxes.md), Warunki płatności, Banki, Konta (bankowe + kasowe), Konta analityczne, [Formaty wyciągów bankowych](bank-statements.md), [Formaty plików płatności](payment-export.md).
 
 ## Terminy
 

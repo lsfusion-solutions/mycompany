@@ -1,0 +1,119 @@
+MODULE PaymentFileElixir;
+
+REQUIRE OutgoingPaymentExport, KSeFBill, DefaultData;
+
+NAMESPACE Invoicing;
+
+// Elixir-0: the text format the Polish banks import domestic transfers from - a line of comma-separated fields per transfer,
+// the texts quoted, a text of up to four lines of 35 characters separated by |
+EXTEND CLASS PaymentFileType {
+    elixir 'Elixir-0'
+}
+text(PaymentFileType t) += WHEN t = PaymentFileType.elixir THEN TRUE;
+
+WHEN LOCAL SETCHANGED(type(PaymentFileFormat f)) AND type(f) = PaymentFileType.elixir AND NOT CHANGED(charset(f)) DO
+    charset(f) <- r'Cp1250';
+
+// the NRB: the 26 digits of a Polish account number, the 8 after the two check digits being the bank
+nrb (STRING n) = substring(n, r'^(?:PL)?([0-9]{26})$');
+
+// split payment (MPP): a bill whose PLN KSeF invoice with VAT carries P_18A is paid by its own fully matched transfer with
+// the 53 classification and the structured title /VAT/.../IDC/.../INV/...; the amounts of the title use a comma, the VAT part
+// is proportional to the paid part
+vat (KSeF.Faktura f) = KSeF.taxAmount1(f) (+) KSeF.taxAmount2(f) (+) KSeF.taxAmount3(f);
+mpp (Bill b) = KSeF.mpp(KSeF.faktura(b)) = 1 AND KSeF.KodWaluty(KSeF.faktura(b)) = r'PLN' AND vat(KSeF.faktura(b)) > 0;
+
+countMppBill (OutgoingPayment p) = GROUP SUM 1 IF paid(Bill b, p) AND active(b) AND mpp(b);
+mppBill (OutgoingPayment p) = (GROUP MAX Bill b IF paid(b, p) AND active(b) AND mpp(b))
+                                  IF countMppBill(p) = 1 AND countPaid(p) = 1 AND NOT left(p);
+
+// the pieces of a line are staged into locals by the writer: the nested selections then compile once, in small queries
+elixirMppBill = DATA LOCAL Bill (OutgoingPayment);
+elixirMppTitle = DATA LOCAL TEXT (OutgoingPayment);
+elixirTitle = DATA LOCAL TEXT (OutgoingPayment);
+
+// the VAT part: the invoice VAT, proportional to the paid part of the debt (both debt amounts share one currency)
+mppVat (OutgoingPayment p) = NUMERIC[14,2](vat(KSeF.faktura(elixirMppBill(p))) * paid(elixirMppBill(p), p) /
+    (amount[Debt](elixirMppBill(p)) IF amount[Debt](elixirMppBill(p)) > 0));
+mppNip (OutgoingPayment p) = STRING[14](regexpReplace(KSeF.p1_NIP(KSeF.faktura(elixirMppBill(p))), r'\D', '', r'g'));
+mppTitle (OutgoingPayment p) = r'/VAT/' + replace(STRING(mppVat(p)), r'.', r',') + r'/IDC/' +
+    (mppNip(p) IF length(mppNip(p)) > 0) + r'/INV/' + STRING[35](KSeF.invoiceNumber(KSeF.faktura(elixirMppBill(p))));
+
+// a text of a line: the quotes and the separators taken out, up to four lines of 35 characters
+elixirLines (TEXT s) = CONCAT '|', substr(s, 1, 35), substr(s, 36, 35) IF length(s) > 35,
+                                   substr(s, 71, 35) IF length(s) > 70, substr(s, 106, 35) IF length(s) > 105;
+elixirField (TEXT s) = elixirLines(regexpReplace(s, r'["|\r\n]', ' ', r'g'));
+
+elixirParty (Partner pt) = elixirField(CONCAT ', ', name(pt), addressCsv(pt));
+
+elixirLine (OutgoingPayment p) =
+    r'110,' + toChar(date(p), r'yyyymmdd') + r',' + LONG(amount(p) * 100) + r',' +
+    substr(nrb(number(companyAccount(p))), 3, 8) + r',0,"' +
+    nrb(number(companyAccount(p))) + r'","' +
+    nrb(number(partnerAccount(p))) + r'","' +
+    elixirParty(company(p)) + r'","' +
+    elixirParty(partner(p)) + r'",0,' +
+    substr(nrb(number(partnerAccount(p))), 3, 8) + r',"' +
+    elixirTitle(p) + r'","","","' + (IF elixirMppTitle(p) THEN r'53' ELSE r'51') + r'"';
+
+writeFile(BankAccount a) + WHEN type(paymentFormat(a)) = PaymentFileType.elixir THEN {
+    // the file takes only PLN transfers between Polish account numbers,
+    // and a split payment must go by its own fully matched transfer
+    IF NOT nrb(number(a)) THEN {
+        MESSAGE 'Konto firmowe nie jest polskim numerem rachunku (NRB)';
+        RETURN;
+    }
+    exportProblems() <- GROUP CONCAT number(OutgoingPayment p), ', ' ORDER dateTime(p), p
+                            WHERE exportAccount(p) = a AND NOT nrb(number(partnerAccount(p)));
+    IF exportProblems() THEN {
+        MESSAGE 'Konto partnera nie jest polskim numerem rachunku (NRB)' + ': ' + exportProblems();
+        RETURN;
+    }
+    exportProblems() <- GROUP CONCAT number(OutgoingPayment p), ', ' ORDER dateTime(p), p
+                            WHERE exportAccount(p) = a AND NOT id(exportCurrency(p)) = r'PLN';
+    IF exportProblems() THEN {
+        MESSAGE 'Do Elixir-0 eksportowane są tylko płatności w PLN' + ': ' + exportProblems();
+        RETURN;
+    }
+    exportProblems() <- GROUP CONCAT number(OutgoingPayment p), ', ' ORDER dateTime(p), p
+                            WHERE exportAccount(p) = a AND countMppBill(p) AND NOT mppBill(p);
+    IF exportProblems() THEN {
+        MESSAGE 'Płatność podzielona (MPP) musi być w całości rozliczona z jedną fakturą zakupu' + ': ' + exportProblems();
+        RETURN;
+    }
+    // the pieces and the lines are staged first: the selections compile once each, and the guard and the file read the staged values;
+    // a rounded-to-zero VAT part degrades the transfer to a regular one - the 53 classification follows the staged MPP title
+    elixirMppBill(OutgoingPayment p) <- mppBill(p) WHERE exportAccount(p) = a;
+    elixirMppTitle(OutgoingPayment p) <- (mppTitle(p) IF mppVat(p) > 0 AND NOT mppVat(p) > amount(p)) WHERE exportAccount(p) = a;
+    // an MPP transfer whose structured title cannot be built (the NIP or the invoice number was cleared on the faktura)
+    // must not silently degrade to an ordinary one
+    exportProblems() <- GROUP CONCAT number(OutgoingPayment p), ', ' ORDER dateTime(p), p
+                            WHERE exportAccount(p) = a AND mppVat(p) > 0 AND NOT mppVat(p) > amount(p) AND NOT elixirMppTitle(p);
+    IF exportProblems() THEN {
+        MESSAGE 'Nie można zbudować tytułu MPP: na fakturze brak NIP sprzedawcy albo numeru faktury' + ': ' + exportProblems();
+        RETURN;
+    }
+    elixirTitle(OutgoingPayment p) <- elixirField(OVERRIDE elixirMppTitle(p), exportTitle(p)) WHERE exportAccount(p) = a;
+    LOCAL line = TEXT (OutgoingPayment);
+    line(OutgoingPayment p) <- elixirLine(p) WHERE exportAccount(p) = a;
+    // a line of a + chain is NULL when a part is: such a payment must not be dropped from the file silently
+    exportProblems() <- GROUP CONCAT number(OutgoingPayment p), ', ' ORDER dateTime(p), p
+                            WHERE exportAccount(p) = a AND NOT line(p);
+    IF exportProblems() THEN {
+        MESSAGE 'Nie można zbudować wiersza dla płatności' + ': ' + exportProblems();
+        RETURN;
+    }
+    resultFile() <- NULL;
+    stringToFile((GROUP CONCAT line(OutgoingPayment p), '\r\n' ORDER dateTime(p), p WHERE exportAccount(p) = a),
+                 charset(paymentFormat(a)), r'txt');
+    paymentFile() <- resultFile();
+    paymentFileName() <- STRING[100](CONCAT '-', r'elixir', number(a), toChar(currentDate(), r'yyyymmdd'));
+}
+
+loadDefaultData () + {
+    NEW f = PaymentFileFormat {
+        name(f) <- 'Elixir-0';
+        type(f) <- PaymentFileType.elixir;
+        charset(f) <- r'Cp1250';
+    }
+}

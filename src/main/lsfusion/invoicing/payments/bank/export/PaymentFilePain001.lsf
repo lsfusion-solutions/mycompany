@@ -1,0 +1,124 @@
+MODULE PaymentFilePain001;
+
+REQUIRE OutgoingPaymentExport;
+
+NAMESPACE Invoicing;
+
+// ISO 20022 pain.001.001.09 (customer credit transfer initiation, the 2019 revision the banks are converging on): a payment
+// information block per execution date, a credit transfer transaction per payment. The number of the payment goes as the
+// end-to-end identifier, which the bank returns in the statement, where the camt.053 import reads it into the reference of a line
+EXTEND CLASS PaymentFileType {
+    pain001 'ISO 20022 pain.001'
+}
+
+// an instant (SCT Inst) transfer: the euro payments the bank executes in seconds
+instant 'SEPA Instant' = DATA BOOLEAN (OutgoingPayment);
+
+EXTEND FORM outgoingPayment
+    PROPERTIES(p) instant
+;
+
+DESIGN outgoingPayment {
+    otherInformation {
+        MOVE PROPERTY(instant(p));
+    }
+}
+
+// an IBAN: a country code, two check digits and 11 to 30 more characters
+iban (STRING n) = substring(n, r'^([A-Z]{2}[0-9]{2}[0-9A-Z]{11,30})$');
+
+nbOfTxs (BankAccount a) = GROUP SUM 1 IF exportAccount(OutgoingPayment p) = a;
+ctrlSum (BankAccount a) = GROUP SUM amount(OutgoingPayment p) IF exportAccount(p) = a;
+
+nbOfTxs (BankAccount a, DATE d) = GROUP SUM 1 IF exportAccount(OutgoingPayment p) = a AND date(p) = d;
+ctrlSum (BankAccount a, DATE d) = GROUP SUM amount(OutgoingPayment p) IF exportAccount(p) = a AND date(p) = d;
+
+msgId (BankAccount a) = STRING[35]((OVERRIDE (substrFrom(number(a), length(number(a)) - 19) IF length(number(a)) > 20), number(a)) + '-' + toChar(currentDateTime(), r'yyyymmddhh24miss'));
+creDtTm (BankAccount a) = toChar(currentDateTime(), r'yyyy-mm-dd"T"hh24:mi:ss') IF a IS BankAccount;
+
+// 09
+GROUP p9CstmrCdtTrfInitn EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:CstmrCdtTrfInitn';
+GROUP p9GrpHdr EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:GrpHdr' : p9CstmrCdtTrfInitn;
+GROUP p9InitgPty EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:InitgPty' : p9GrpHdr;
+GROUP p9ReqdExctnDt EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:ReqdExctnDt';
+GROUP p9Dbtr EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:Dbtr';
+GROUP p9DbtrAcct EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:DbtrAcct';
+GROUP p9DbtrAcctId EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:Id' : p9DbtrAcct;
+GROUP p9DbtrAcctOthr EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:Othr' : p9DbtrAcctId;
+GROUP p9DbtrAgt EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:DbtrAgt';
+GROUP p9DbtrAgtFin EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:FinInstnId' : p9DbtrAgt;
+GROUP p9DbtrAgtOthr EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:Othr' : p9DbtrAgtFin;
+GROUP p9PmtId EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:PmtId';
+GROUP p9PmtTpInf EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:PmtTpInf';
+GROUP p9SvcLvl EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:SvcLvl' : p9PmtTpInf;
+GROUP p9LclInstrm EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:LclInstrm' : p9PmtTpInf;
+GROUP p9Amt EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:Amt';
+GROUP p9InstdAmt EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:InstdAmt' : p9Amt;
+GROUP p9CdtrAgt EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:CdtrAgt';
+GROUP p9CdtrAgtFin EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:FinInstnId' : p9CdtrAgt;
+GROUP p9Cdtr EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:Cdtr';
+GROUP p9CdtrAcct EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:CdtrAcct';
+GROUP p9CdtrAcctId EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:Id' : p9CdtrAcct;
+GROUP p9CdtrAcctOthr EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:Othr' : p9CdtrAcctId;
+GROUP p9RmtInf EXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:RmtInf';
+
+FORM pain00109
+    OBJECTS a = BankAccount PANEL
+
+    FORMEXTID '=urn:iso:std:iso:20022:tech:xsd:pain.001.001.09:Document'
+
+    PROPERTIES IN p9GrpHdr MsgId = msgId(a), CreDtTm = creDtTm(a),
+                           grpNbOfTxs = nbOfTxs(a) EXTID 'NbOfTxs', grpCtrlSum = ctrlSum(a) EXTID 'CtrlSum'
+    PROPERTIES IN p9InitgPty initgNm = ISTRING[70](name(holder(a))) EXTID 'Nm'
+
+    OBJECTS d = DATE EXTID 'PmtInf' IN p9CstmrCdtTrfInitn
+    PROPERTIES PmtInfId = toChar(d, r'yyyymmdd'), PmtMtd = (r'TRF' IF d IS DATE),
+               pmtNbOfTxs = nbOfTxs(a, d) EXTID 'NbOfTxs', pmtCtrlSum = ctrlSum(a, d) EXTID 'CtrlSum'
+    PROPERTIES IN p9ReqdExctnDt Dt = toChar(d, r'yyyy-mm-dd')
+    PROPERTIES IN p9Dbtr dbtrNm = ISTRING[70](name(holder(a)) IF d IS DATE) EXTID 'Nm'
+    PROPERTIES IN p9DbtrAcctId dbtrIban = (iban(number(a)) IF d IS DATE) EXTID 'IBAN'
+    PROPERTIES IN p9DbtrAcctOthr dbtrAcct = (number(a) IF NOT iban(number(a)) AND d IS DATE) EXTID 'Id'
+    PROPERTIES IN p9DbtrAgtFin dbtrBic = (bicBank(a) IF d IS DATE) EXTID 'BICFI'
+    PROPERTIES IN p9DbtrAgtOthr dbtrAgtId = (r'NOTPROVIDED' IF NOT bicBank(a) AND d IS DATE) EXTID 'Id'
+    FILTERS nbOfTxs(a, d)
+
+    OBJECTS p = OutgoingPayment EXTID 'CdtTrfTxInf'
+    PROPERTIES IN p9PmtId EndToEndId = (OVERRIDE STRING[35](number(p)), r'NOTPROVIDED')
+    PROPERTIES IN p9SvcLvl svcLvl = (r'SEPA' IF instant(p)) EXTID 'Cd'
+    PROPERTIES IN p9LclInstrm lclInstrm = (r'INST' IF instant(p)) EXTID 'Cd'
+    PROPERTIES IN p9InstdAmt ccy = id(exportCurrency(p)) EXTID 'Ccy' ATTR, instdAmt = amount(p) EXTID 'value'
+    PROPERTIES IN p9CdtrAgtFin cdtrBic = bicBank(partnerAccount(p)) EXTID 'BICFI'
+    PROPERTIES IN p9Cdtr cdtrNm = ISTRING[70](name(partner(p))) EXTID 'Nm'
+    PROPERTIES IN p9CdtrAcctId cdtrIban = iban(number(partnerAccount(p))) EXTID 'IBAN'
+    PROPERTIES IN p9CdtrAcctOthr cdtrAcct = (number(partnerAccount(p)) IF NOT iban(number(partnerAccount(p)))) EXTID 'Id'
+    PROPERTIES IN p9RmtInf Ustrd = STRING[140](exportTitle(p))
+    FILTERS exportAccount(p) = a, date(p) = d
+    ORDERS dateTime(p)
+;
+
+writeFile(BankAccount a) + WHEN type(paymentFormat(a)) = PaymentFileType.pain001 THEN {
+    // the file cannot carry a payment without a creditor account or a currency, and an instant transfer must be in euros between IBANs
+    exportProblems() <- GROUP CONCAT number(OutgoingPayment p), ', ' ORDER dateTime(p), p
+                            WHERE exportAccount(p) = a AND NOT number(partnerAccount(p));
+    IF exportProblems() THEN {
+        MESSAGE 'No bank account of the partner' + ': ' + exportProblems();
+        RETURN;
+    }
+    exportProblems() <- GROUP CONCAT number(OutgoingPayment p), ', ' ORDER dateTime(p), p
+                            WHERE exportAccount(p) = a AND NOT id(exportCurrency(p));
+    IF exportProblems() THEN {
+        MESSAGE 'No currency' + ': ' + exportProblems();
+        RETURN;
+    }
+    exportProblems() <- GROUP CONCAT number(OutgoingPayment p), ', ' ORDER dateTime(p), p
+                            WHERE exportAccount(p) = a AND instant(p)
+                                AND NOT (id(exportCurrency(p)) = r'EUR' AND iban(number(partnerAccount(p))) AND iban(number(a)));
+    IF exportProblems() THEN {
+        MESSAGE 'A SEPA Instant payment must be in euros between IBANs' + ': ' + exportProblems();
+        RETURN;
+    }
+    LOCAL xml = FILE ();
+    EXPORT pain00109 OBJECTS a = a XML TO xml;
+    paymentFile() <- xml();
+    paymentFileName() <- STRING[100](CONCAT '-', r'pain001', number(a), toChar(currentDate(), r'yyyymmdd'));
+}

@@ -25,7 +25,7 @@ Bank statements are typically used to:
 2. Select the **Company account**: the format of the account is filled in; choose another **Format** if needed.
 3. Click **“Import”** and choose the file exported by the bank. The lines are created, the partners are found, the lines whose payments are already in the system are linked to them, and for camt.053 and MT940 the balances and the date are filled in.
 4. Check the lines: set the missing partners, choose the payment of the lines whose **Payment** cell is highlighted, change the **Payment type** where needed (for example, for bank fees) and make sure the **Difference** is empty.
-5. Click **“Post”**: a payment is created for every line that has none; the payments the lines are linked to stay as they are. When every line is linked to its payment, there is nothing to post: save the statement.
+5. Click **“Post”**: a payment is created for every line that has none; the payments the lines are linked to get the **Done** status and are not changed otherwise. When every line is linked to its payment, there is nothing to post: save the statement.
 
 ## Bank statement formats
 
@@ -155,11 +155,11 @@ After the import, and with **“Recognize”**, a line without a payment is link
 1. the candidate whose **Number** is the **Reference** of the line. A bank returns the number an exported payment was sent with as the end-to-end reference;
 2. else the only candidate of the line. A line without a partner is linked this way only to a payment that has no partner either or is a transfer between the accounts of the company: the payment of another partner with the same amount is left for you to confirm.
 
-A line with several candidates is left to you. When two lines find the same payment — two equal operations and one payment entered before — the statement cannot be saved until you drop the payment in one of them. The **Payment** cell of a line that has candidates and no payment is highlighted: double-click it to see the candidates with their dates, partners and notes, select one and click **“Ok”**. The same window opens for a line that has its payment: **“Edit”** opens the card of the selected payment, another payment can be chosen instead, and **“Drop”** leaves the line without a payment — the payment it had stays in the system as it is. **“Recognize”** links a line left without a payment again when its payment is found unambiguously. A linked line needs no partner of its own.
+A line with several candidates is left to you. When two lines find the same payment — two equal operations and one payment entered before — the statement cannot be saved until you drop the payment in one of them. The **Payment** cell of a line that has candidates and no payment is highlighted: double-click it to see the candidates with their dates, partners and notes, select one and click **“Ok”**. The same window opens for a line that has its payment: **“Edit”** opens the card of the selected payment, another payment can be chosen instead, and **“Drop”** leaves the line without a payment — the payment it had stays in the system as it is, with the **Done** status a saved link has given it. **“Recognize”** links a line left without a payment again when its payment is found unambiguously. A linked line needs no partner of its own.
 
 ![The payments a line can be linked to](images/bank-statement-payments.webp)
 
-A statement changes nothing in the payments its lines are linked to: their status, date and other fields stay as they were entered.
+A payment a line is linked to has gone through the bank: when the link is saved, the payment gets the **Done** status — an outgoing payment waiting in **To pay** leaves it. The date and the other fields of the payment stay as they were entered.
 
 For a transfer between two accounts of the company, post the statement of the sending account first — when the transfer was not entered in advance, with an internal payment type in the **Payment type** of its line and, with several companies, the receiving company as its **Partner**. The incoming payment created automatically from the outgoing one (see [Outgoing payments](outgoing-payments.md)) is then found for the line of the statement of the receiving account. Deleting the outgoing payment cancels that incoming payment — also when a line of the statement of the receiving account is linked to it: drop the link of that line then.
 
@@ -173,7 +173,7 @@ Click **“Post”**. The statement is saved, and a payment in status **Done** i
 
 As with any payment, a payment whose **Reference** contains the number of a document of its partner is matched with that document automatically (see [Incoming payments](incoming-payments.md)).
 
-The payments the lines are linked to are not changed.
+The payments the lines are linked to only get the **Done** status.
 
 A line is posted when it has its payment, and a statement is **Posted** when every line of it has. **“Post”** is shown while there are lines without a payment; a statement whose lines are all linked to payments is posted as soon as it is saved. A line that has its payment cannot be edited or deleted; to open the payment, double-click its **Payment** cell and click **“Edit”**. The card of the payment shows its **Bank statement**, which opens from there; the lists of payments have this column too.
 

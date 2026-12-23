@@ -1,0 +1,102 @@
+MODULE PaymentFileCsv;
+
+REQUIRE OutgoingPaymentExport;
+
+NAMESPACE Invoicing;
+
+// a configurable text file: the banks of the countries without a common format take CSV with the columns they define
+EXTEND CLASS PaymentFileType {
+    csv 'CSV'
+}
+text(PaymentFileType t) += WHEN t = PaymentFileType.csv THEN TRUE;
+
+separator 'Separator' = DATA STRING[1] (PaymentFileFormat) CHARWIDTH 3;
+WHEN LOCAL SETCHANGED(type(PaymentFileFormat f)) AND type(f) = PaymentFileType.csv AND NOT CHANGED(separator(f)) DO
+    separator(f) <- r';';
+
+// a to_char pattern: yyyy-mm-dd, dd.mm.yyyy...
+dateFormat 'Date format' = DATA STRING[20] (PaymentFileFormat) CHARWIDTH 10;
+WHEN LOCAL SETCHANGED(type(PaymentFileFormat f)) AND type(f) = PaymentFileType.csv AND NOT CHANGED(dateFormat(f)) DO
+    dateFormat(f) <- r'yyyy-mm-dd';
+
+// the columns of the file, 1 through 9; a field without a column is not exported
+date 'Date' = DATA INTEGER (PaymentFileFormat);
+number 'Number' = DATA INTEGER (PaymentFileFormat);
+amount 'Amount' = DATA INTEGER (PaymentFileFormat);
+currency 'Currency' = DATA INTEGER (PaymentFileFormat);
+counterparty 'Counterparty' = DATA INTEGER (PaymentFileFormat);
+account 'Counterparty account' = DATA INTEGER (PaymentFileFormat);
+bic 'BIC/SWIFT' = DATA INTEGER (PaymentFileFormat);
+title 'Title' = DATA INTEGER (PaymentFileFormat);
+companyAccount 'Company account' = DATA INTEGER (PaymentFileFormat);
+
+csvColumns (PaymentFileFormat f) = MAX date(f), number(f), amount(f), currency(f), counterparty(f),
+                                       account(f), bic(f), title(f), companyAccount(f);
+
+EXTEND FORM paymentFileFormat
+    PROPERTIES(f) separator SHOWIF type(f) = PaymentFileType.csv, dateFormat SHOWIF type(f) = PaymentFileType.csv,
+                  date, number, amount, currency, counterparty, account, bic, title, companyAccount
+;
+
+DESIGN paymentFileFormat {
+    OBJECTS {
+        NEW csv {
+            caption = 'Columns';
+            horizontal = TRUE;
+            showIf = type(f) = PaymentFileType.csv;
+            MOVE PROPERTY(date(f));
+            MOVE PROPERTY(number(f));
+            MOVE PROPERTY(amount(f));
+            MOVE PROPERTY(currency(f));
+            MOVE PROPERTY(counterparty(f));
+            MOVE PROPERTY(account(f));
+            MOVE PROPERTY(bic(f));
+            MOVE PROPERTY(title(f));
+            MOVE PROPERTY(companyAccount(f));
+        }
+    }
+    file {
+        MOVE PROPERTY(separator(f));
+        MOVE PROPERTY(dateFormat(f));
+    }
+}
+
+// the separator, the charset and the date pattern go into the generated export through the locals: a $ of the script works
+// only in an expression, not in the options of EXPORT CSV, and a literal pattern would need quoting
+csvSeparator = DATA LOCAL STRING[1] ();
+csvCharset = DATA LOCAL STRING[10] ();
+csvDateFormat = DATA LOCAL STRING[20] ();
+
+// the payment parameter of the generated script: it must be declared at its first usage, which is in the first column
+csvParameter (INTEGER c) = IF c = 1 THEN r'Invoicing.OutgoingPayment p' ELSE r'p';
+
+// the expression of the field of a column goes into its place in FROM, '' into a column no field has
+csvColumn (PaymentFileFormat f, INTEGER c) =
+    (CASE WHEN c = date(f) THEN r'toChar(Invoicing.date(' + csvParameter(c) + r'), Invoicing.csvDateFormat())'
+          WHEN c = number(f) THEN r'Invoicing.number(' + csvParameter(c) + r')'
+          WHEN c = amount(f) THEN r'Invoicing.amount(' + csvParameter(c) + r')'
+          WHEN c = currency(f) THEN r'MasterData.id(Invoicing.exportCurrency(' + csvParameter(c) + r'))'
+          WHEN c = counterparty(f) THEN r'MasterData.name(Invoicing.partner(' + csvParameter(c) + r'))'
+          WHEN c = account(f) THEN r'Invoicing.number(Invoicing.partnerAccount(' + csvParameter(c) + r'))'
+          WHEN c = bic(f) THEN r'Invoicing.bicBank(Invoicing.partnerAccount(' + csvParameter(c) + r'))'
+          WHEN c = title(f) THEN r'Invoicing.exportTitle(' + csvParameter(c) + r')'
+          WHEN c = companyAccount(f) THEN r'Invoicing.number(Invoicing.companyAccount(' + csvParameter(c) + r'))'
+          ELSE (IF c = 1 THEN '\'\' IF Invoicing.OutgoingPayment p IS Invoicing.OutgoingPayment' ELSE '\'\''))
+    IF c <= csvColumns(f);
+
+// the columns are known only when the file is written, so the export is generated and evaluated, as the import of the bank
+// statements does: the nine fields fit into the columns 1 through 9, concatenated in their places; no columns configured
+// means no script and no file, which the action reports. The platform separates, quotes and encodes the cells itself
+writeFile(BankAccount a) + WHEN type(paymentFormat(a)) = PaymentFileType.csv THEN {
+    csvSeparator() <- OVERRIDE separator(paymentFormat(a)), r';';
+    csvCharset() <- charset(paymentFormat(a));
+    csvDateFormat() <- OVERRIDE dateFormat(paymentFormat(a)), r'yyyy-mm-dd';
+    FOR STRING columns = (CONCAT ', ', csvColumn(paymentFormat(a), 1), csvColumn(paymentFormat(a), 2), csvColumn(paymentFormat(a), 3),
+                                       csvColumn(paymentFormat(a), 4), csvColumn(paymentFormat(a), 5), csvColumn(paymentFormat(a), 6),
+                                       csvColumn(paymentFormat(a), 7), csvColumn(paymentFormat(a), 8), csvColumn(paymentFormat(a), 9)) DO {
+        EVAL ACTION r'EXPORT CSV Invoicing.csvSeparator() NOHEADER CHARSET Invoicing.csvCharset() FROM ' + columns +
+                r' WHERE Invoicing.exportAccount(p) = $1 ORDER Invoicing.dateTime(p), p TO Invoicing.paymentFile;'
+            PARAMS a;
+        paymentFileName() <- STRING[100](CONCAT '-', r'payments', number(a), toChar(currentDate(), r'yyyymmdd'));
+    }
+}

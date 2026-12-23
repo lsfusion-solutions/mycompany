@@ -147,6 +147,12 @@ Lista płatności wychodzących ma filtr **„Nierozliczone”** — pomaga znal
 
 Znalezione płatności wygodnie jest rozliczać w formularzu dopasowania wielu płatności (zobacz sekcję „Dopasowanie wielu płatności naraz” powyżej).
 
+## Eksport do pliku bankowego
+
+Płatności oczekujące w statusie **„Do zapłaty”** można zapisać do pliku, który bank importuje jako polecenia przelewu (ISO 20022 pain.001, CSV, Elixir-0, 1CClientBankExchange), zamiast wpisywać je w bankowości internetowej pojedynczo: oznacz je w kolumnie **„Ozn.”** listy i kliknij **„Eksportuj do banku”** na zakładce **„Akcje”**. Do pliku trafiają oznaczone płatności — i tylko one; muszą być z jednego konta bankowego firmy. Data i czas eksportu są zapisywane w płatności (**„Wyeksportowano”**), a filtr **„Niewyeksportowane”** znajduje płatności bez daty eksportu.
+
+Zobacz: [Eksport płatności do banku](payment-export.md).
+
 ## Drukowanie
 
 Predefiniowany formularz wydruku nosi tytuł **„Płatność wychodząca”**; drukowanie korzysta z **szablonów płatności wychodzącej** skonfigurowanych dla typu płatności.

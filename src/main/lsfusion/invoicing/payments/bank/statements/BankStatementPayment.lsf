@@ -13,6 +13,10 @@ readonly (BankStatementLine l) += TRUE IF payment(l);
 bankStatementLine (Payment p) = GROUP AGGR BankStatementLine l BY payment(l);
 bankStatement (Payment p) = bankStatement(bankStatementLine(p));
 
+// a payment linked to a line has gone through the bank: it is done
+WHEN SET(bankStatementLine(OutgoingPayment p)) DO done(p) <- TRUE;
+WHEN SET(bankStatementLine(IncomingPayment p)) DO done(p) <- TRUE;
+
 // a line is to be posted until it has its payment - a zero amount needs none - and the statement is posted when it has lines and none
 // of them is to be posted
 countToPost (BankStatement s) = GROUP SUM 1 IF NOT amount(BankStatementLine l) = 0 AND NOT payment(l) BY bankStatement(l);

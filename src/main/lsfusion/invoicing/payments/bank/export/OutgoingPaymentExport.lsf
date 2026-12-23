@@ -1,0 +1,105 @@
+MODULE OutgoingPaymentExport;
+
+REQUIRE PaymentFileFormat, OutgoingPaymentSelection, OutgoingPaymentReady, OutgoingPaymentDebt,
+        OutgoingPaymentCurrency, BillDebt, Utils;
+
+NAMESPACE Invoicing;
+
+// the date and time the payment went into a bank file
+exported 'Exported' = DATA DATETIME (OutgoingPayment);
+
+EXTEND FORM outgoingPayments
+    PROPERTIES(p) READONLY exported
+    FILTERGROUP notExported
+        FILTER 'Not exported' NOT exported(p)
+;
+
+// what the vendor knows the bill by in the title of a transfer; a region module may put the number its law wants there
+exportPaymentReference = ABSTRACT CASE ISTRING[100] (Bill);
+
+// the title of the transfer: the note, else the references (else the numbers) of the bills the payment is matched to,
+// else the number of the payment
+exportTitle (OutgoingPayment p) = ISTRING[250](OVERRIDE note(p),
+    (GROUP CONCAT (OVERRIDE exportPaymentReference(Bill b), vendorReference(b), number(b)), ', ' ORDER dateTime(b), b WHERE paid(b, p) AND active(b)),
+    number(p));
+
+// the payments of the file: the ones selected in the list when the export starts
+exportSelected = DATA LOCAL NESTED BOOLEAN (OutgoingPayment);
+
+// the company account of a payment of the file
+exportAccount (OutgoingPayment p) = companyAccount(p) IF exportSelected(p);
+// the number of the payments of the file by their company accounts
+countExport (BankAccount a) = GROUP SUM 1 IF exportAccount(OutgoingPayment p) = a;
+
+// the currency of a payment in a file: a payment without one goes in the default currency
+exportCurrency (OutgoingPayment p) = OVERRIDE currency(p), defaultCurrency();
+
+// the numbers of the payments a check of a writer reports
+exportProblems = DATA LOCAL STRING ();
+
+// writes the payments of one company account into the file of its format; the module of a file type writes the formats of
+// its type and checks the rules of its file first: a reported problem leaves no file, which stops the export
+writeFile ABSTRACT CASE (BankAccount);
+paymentFile = DATA LOCAL NESTED FILE ();
+paymentFileName = DATA LOCAL NESTED STRING[100] ();
+
+exportToBank 'Export to bank' () {
+    // the file takes the payments selected in the list, as the list shows them now
+    exportSelected(OutgoingPayment p) <- selectedOutgoingPayments(p);
+
+    exportProblems() <- GROUP CONCAT number(OutgoingPayment p), ', ' ORDER dateTime(p), p
+                            WHERE exportSelected(p) AND NOT status(p) = OutgoingPaymentStatus.ready;
+    IF exportProblems() THEN {
+        MESSAGE 'Only payments in the To pay status are exported' + ': ' + exportProblems();
+        RETURN;
+    }
+    exportProblems() <- GROUP CONCAT number(OutgoingPayment p), ', ' ORDER dateTime(p), p
+                            WHERE exportSelected(p) AND NOT companyAccount(p) IS BankAccount;
+    IF exportProblems() THEN {
+        MESSAGE 'No bank account of the company' + ': ' + exportProblems();
+        RETURN;
+    }
+    // one run writes one file: the selected payments are of one company account
+    IF (GROUP SUM 1 IF countExport(BankAccount a)) > 1 THEN {
+        MESSAGE 'The selected payments must be of one company account' + ': ' +
+                (GROUP CONCAT name(BankAccount a), ', ' ORDER name(a), a WHERE countExport(a));
+        RETURN;
+    }
+
+    FOR countExport(BankAccount ba) DO
+        // exporting the payments once more needs a confirmation: the question is asked when some of them were exported
+        ASK 'Already exported payments' + ': ' + (GROUP SUM 1 IF exportAccount(OutgoingPayment p) = ba AND exported(p)) + '. ' + 'Export them again?' DO
+            // the file is written and the stamps are applied in their own session: a failed apply discards them,
+            // and the form session is left untouched
+            NEWSESSION {
+                paymentFile() <- NULL;
+                paymentFileName() <- NULL;
+                TRY {
+                    writeFile(ba);
+                } CATCH {
+                    MESSAGE (CONCAT ': ', 'The file cannot be written for' + ' ' + name(ba), messageCaughtException());
+                    RETURN;
+                }
+                // a writer that reported a problem or could not build a line produced no file: the export stops
+                IF NOT paymentFile() THEN {
+                    MESSAGE 'The file cannot be written for' + ' ' + name(ba);
+                    RETURN;
+                }
+                // the file is opened after the export is recorded: a failed apply gives the user no file.
+                // The stamps take the predicate of the writers, so they are exactly the payments of the file
+                exported(OutgoingPayment p) <- currentDateTime() WHERE exportAccount(p) = ba;
+                APPLY;
+                IF canceled() THEN RETURN;
+                open(paymentFile(), paymentFileName());
+            }
+}
+
+EXTEND FORM outgoingPayments
+    PROPERTIES() exportToBank DISABLEIF NOT countSelectedOutgoingPayments()
+;
+
+DESIGN outgoingPayments {
+    actions {
+        MOVE PROPERTY(exportToBank()) { alignment = STRETCH; }
+    }
+}

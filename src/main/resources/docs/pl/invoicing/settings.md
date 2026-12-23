@@ -27,7 +27,8 @@ Obok formularza „Ustawienia” grupa **„Konfiguracja”** zawiera te katalog
 - **Banki** — katalog banków;
 - **Konta** — jeden katalog przechowujący zarówno **konta bankowe**, jak i **kasy** (dodawane odpowiednimi przyciskami); karta konta bankowego firmy zawiera też format jego wyciągów bankowych;
 - **Konta analityczne** (pozycje przepływów pieniężnych) — służą do klasyfikacji płatności; dopuszczone per typ płatności;
-- **Formaty wyciągów bankowych** — jak banki eksportują operacje kont firmy (CSV, Excel, camt.053, MT940), zobacz [Wyciągi bankowe](bank-statements.md).
+- **Formaty wyciągów bankowych** — jak banki eksportują operacje kont firmy (CSV, Excel, camt.053, MT940), zobacz [Wyciągi bankowe](bank-statements.md);
+- **Formaty plików płatności** — jak banki przyjmują polecenia przelewu kont firmy (ISO 20022 pain.001, CSV, Elixir-0, 1CClientBankExchange), zobacz [Eksport płatności do banku](payment-export.md).
 
 Typy płatności dodatkowo mają flagę **„Płatność wewnętrzna”** oraz ustawienie **„Dozwolone typy konta”** (kasa / bank, wymagany co najmniej jeden).
 

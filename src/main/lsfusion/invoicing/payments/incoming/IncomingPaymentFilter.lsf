@@ -9,3 +9,11 @@ NAMESPACE Invoicing;
 // right pane
 @defineDocFilter(incomingPayment, IncomingPaymentType, type, p, 'Type');
 @defineDocFilter(incomingPayment, Partner, partner, p, 'Partner');
+
+// the company account the list can be narrowed to
+@defineDocFilter(incomingPayment, BankAccount, companyAccount, p, 'Company account');
+
+// only an account of a company can be chosen: the check filters the suggestions and the selection dialog
+CONSTRAINT incomingPaymentCompanyAccount() AND NOT holder(incomingPaymentCompanyAccount()) IS Company
+    CHECKED BY incomingPaymentCompanyAccount
+    MESSAGE 'The account must belong to a company';

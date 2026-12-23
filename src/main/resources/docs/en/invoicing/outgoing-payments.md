@@ -151,6 +151,12 @@ The outgoing payments list has a **“Not matched”** filter — it helps find 
 
 The payments found are convenient to match in the mass matching form (see “Matching many payments at once” above).
 
+## Export to a bank file
+
+The payments waiting in **“To pay”** can be written into a file the bank imports as payment orders (ISO 20022 pain.001, CSV, Elixir-0, 1CClientBankExchange) instead of being typed into the online banking one by one: select them in the **Sel.** column of the list and click **“Export to bank”** on the **“Actions”** tab. The selected payments — and only they — go into the file; they must be of one company bank account. The date and time of the export are stored in the payment (**Exported**), and the **“Not exported”** filter finds the payments without an export date.
+
+See: [Export payments to the bank](payment-export.md).
+
 ## Printing
 
 The predefined print form is titled **"Outgoing payment"**; printing uses the **Outgoing payment templates** configured for the payment type.
