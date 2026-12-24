@@ -171,7 +171,7 @@ Kliknij **„Zaksięguj”**. Wyciąg zostanie zapisany, a dla każdej pozycji b
 - z firmą, kontem firmowym i jego walutą, partnerem, datą, kwotą, typem płatności, notatką i odnośnikiem pozycji;
 - z kontem partnera, jeśli partner ma rachunek kontrahenta.
 
-Jak każda płatność, płatność, której **„Odnośnik wewnętrzny”** zawiera numer dokumentu jej partnera, jest automatycznie dopasowywana do tego dokumentu (zobacz [Płatności przychodzące](incoming-payments.md)).
+Jak każda płatność, płatność, której **„Notatka”** lub **„Odnośnik wewnętrzny”** zawiera numer dokumentu jej partnera, jest automatycznie dopasowywana do tego dokumentu (zobacz [Płatności przychodzące](incoming-payments.md)).
 
 Płatności powiązane z pozycjami otrzymują jedynie status **„Wykonano”**.
 

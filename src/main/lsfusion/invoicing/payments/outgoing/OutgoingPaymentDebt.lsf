@@ -69,8 +69,8 @@ DESIGN outgoingPayment {
 }
 
 // auto set paid
-WHEN (SETCHANGED(reference(OutgoingPayment p)) OR SETCHANGED(partner(p)) OR SET(active(p))) AND 
-     isISubstring(reference(p), number(IncomingDebt d)) AND 
+WHEN (SETCHANGED(note(OutgoingPayment p)) OR SETCHANGED(reference(p)) OR SETCHANGED(partner(p)) OR SET(active(p))) AND 
+     (isISubstring(note(p), number(IncomingDebt d)) OR isISubstring(reference(p), number(d))) AND 
      canBePaid(d, p) AND NOT CHANGED(paid(d, p)) DO
     paid(d, p) <- left(d, p);
 

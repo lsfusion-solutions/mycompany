@@ -71,7 +71,7 @@ The exact set of fields depends on configuration, but a typical incoming payment
 - **Currency** — derived from the company account/type.
 - **Analytic account** (cash-flow item) — the analytic account allowed for the chosen payment type.
 - **Note** — free text comment.
-- **Reference** — a short reference string (for example, the payer's document number). If it contains a document number, the system **auto-matches** the payment against that debt (see below).
+- **Reference** — a short reference string (for example, the payer's document number). If the **Note** or the **Reference** contains a document number, the system **auto-matches** the payment against that debt (see below).
 
 The built-in payment types cover the common cases — customer payment (bank/cash), supplier refund (bank/cash), internal transfer, and opening balance. A type flagged as **Internal payment** requires the partner to be one of your own companies.
 
@@ -116,7 +116,7 @@ Matching is only allowed between documents of the **same partner and company** w
 4. Click **“Match”** (or simply double-click the row).
 5. Verify that a line appears in **“Matched”** with the matched amount.
 
-Tip: if you fill the **Reference** field with the invoice number, the payment matches that invoice automatically — no manual step needed. An amount you entered for that invoice by hand in the same save is not changed by the automatic matching.
+Tip: if the **Note** or the **Reference** field of the payment contains the invoice number, the payment matches that invoice automatically — no manual step needed. An amount you entered for that invoice by hand in the same save is not changed by the automatic matching.
 
 ### Partial payment
 

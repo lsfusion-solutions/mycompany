@@ -69,7 +69,7 @@ Dokładny zestaw pól zależy od konfiguracji, ale typowa płatność przychodz�
 - **Waluta** — wynika z konta firmy lub typu płatności.
 - **Konto analityczne** (pozycja przepływów pieniężnych) — konto analityczne dozwolone dla wybranego typu płatności.
 - **Notatka** — dowolny komentarz.
-- **Odnośnik wewnętrzny** — krótki opis (np. numer dokumentu płatnika). Jeśli zawiera numer dokumentu, system **automatycznie dopasowuje** płatność do tego długu (zobacz niżej).
+- **Odnośnik wewnętrzny** — krótki opis (np. numer dokumentu płatnika). Jeśli **Notatka** lub **Odnośnik wewnętrzny** zawiera numer dokumentu, system **automatycznie dopasowuje** płatność do tego długu (zobacz niżej).
 
 Wbudowane typy płatności obejmują typowe przypadki — płatność klienta (bank/kasa), zwrot od dostawcy (bank/kasa), przelew wewnętrzny oraz saldo początkowe. Typ oznaczony jako **Płatność wewnętrzna** wymaga, aby partnerem była jedna z Twoich własnych firm.
 
@@ -114,7 +114,7 @@ Dopasowanie jest dozwolone tylko między dokumentami **tego samego partnera i fi
 4. Kliknij **„Rozlicz”** (albo po prostu dwuklik na wierszu).
 5. Sprawdź, czy w **„Rozliczone”** pojawiła się pozycja z rozliczoną kwotą.
 
-Wskazówka: jeśli w polu **Odnośnik wewnętrzny** wpiszesz numer faktury, płatność dopasuje się do tej faktury automatycznie — bez ręcznego kroku. Kwoty, którą w tym samym zapisie wprowadzono dla tej faktury ręcznie, automatyczne dopasowanie nie zmienia.
+Wskazówka: jeśli pole **Notatka** lub **Odnośnik wewnętrzny** płatności zawiera numer faktury, płatność dopasuje się do tej faktury automatycznie — bez ręcznego kroku. Kwoty, którą w tym samym zapisie wprowadzono dla tej faktury ręcznie, automatyczne dopasowanie nie zmienia.
 
 ### Płatność częściowa
 

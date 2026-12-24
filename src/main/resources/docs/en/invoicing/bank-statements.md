@@ -171,7 +171,7 @@ Click **“Post”**. The statement is saved, and a payment in status **Done** i
 - with the company, the company account and its currency, the partner, the date, the amount, the payment type, the note and the reference of the line;
 - with the partner's account when the partner has the counterparty account.
 
-As with any payment, a payment whose **Reference** contains the number of a document of its partner is matched with that document automatically (see [Incoming payments](incoming-payments.md)).
+As with any payment, a payment whose **Note** or **Reference** contains the number of a document of its partner is matched with that document automatically (see [Incoming payments](incoming-payments.md)).
 
 The payments the lines are linked to only get the **Done** status.
 

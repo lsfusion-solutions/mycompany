@@ -21,7 +21,7 @@ The dedicated views **Partner debts** and **Contract debts** list each debt entr
 ## How debt is closed
 
 1. Create a [payment](payments.md).
-2. Match the payment with the document (or match with several documents). Matching can also happen **automatically** when the payment's **Reference** contains the document number.
+2. Match the payment with the document (or match with several documents). Matching can also happen **automatically** when the payment's **Note** or **Reference** contains the document number.
 3. Once matched, the document's remaining amount (**Left**) decreases; when it reaches zero the document is marked **Paid**.
 
 If the payment is matched with several documents, the remaining amount decreases for each document by the corresponding amount.

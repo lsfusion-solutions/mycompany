@@ -69,7 +69,7 @@ Typowa płatność wychodząca zawiera:
 - **Waluta** — wynika z konta firmy/typu.
 - **Konto analityczne** (pozycja przepływów pieniężnych) — dopuszczone dla wybranego typu płatności.
 - **Notatka**.
-- **Odnośnik wewnętrzny** — krótki tekst odniesienia; jeśli zawiera numer faktury zakupu, płatność zostaje **automatycznie dopasowana** do tej faktury zakupu. Kwoty, którą w tym samym zapisie wprowadzono dla tej faktury zakupu ręcznie, automatyczne dopasowanie nie zmienia.
+- **Odnośnik wewnętrzny** — krótki tekst odniesienia; jeśli **Notatka** lub **Odnośnik wewnętrzny** zawiera numer faktury zakupu, płatność zostaje **automatycznie dopasowana** do tej faktury zakupu. Kwoty, którą w tym samym zapisie wprowadzono dla tej faktury zakupu ręcznie, automatyczne dopasowanie nie zmienia.
 
 Typ oznaczony jako **Nie jest rozliczeniem z partnerem** jest przeznaczony dla wypłat, które nie są rozliczeniami z partnerami (np. prowizje bankowe lub podatki). Płatności takiego typu nie są traktowane jako [dług](debt-and-calendar.md): nie wchodzą do długu partnera, nie są dopasowywane do dokumentów i nie są pokazywane przez filtr **„Nierozliczone”**. Flagę ustawia się w karcie typu płatności (zobacz [Ustawienia i katalogi](settings.md)).
 

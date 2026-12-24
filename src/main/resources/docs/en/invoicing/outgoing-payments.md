@@ -71,7 +71,7 @@ Typically, an outgoing payment includes:
 - **Currency** — derived from the company account/type.
 - **Analytic account** (cash-flow item) — allowed for the chosen payment type.
 - **Note**.
-- **Reference** — a short reference string; if it contains a bill number, the payment **auto-matches** that bill. An amount you entered for that bill by hand in the same save is not changed by the automatic matching.
+- **Reference** — a short reference string; if the **Note** or the **Reference** contains a bill number, the payment **auto-matches** that bill. An amount you entered for that bill by hand in the same save is not changed by the automatic matching.
 
 A type flagged as **Not a partner settlement** is meant for withdrawals that are not settlements with partners (for example, bank fees or taxes). Payments of such a type are not treated as [debt](debt-and-calendar.md): they are not included in the partner's debt, cannot be matched with documents and are not shown by the **“Not matched”** filter. The flag is set on the payment type card (see [Settings and directories](settings.md)).
 

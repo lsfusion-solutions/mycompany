@@ -21,7 +21,7 @@ Dedykowane widoki **„Długi partnera”** oraz **„Długi kontraktowe”** wy
 ## Jak dług jest zamykany
 
 1. Utwórz [płatność](payments.md).
-2. Dopasuj płatność do dokumentu (albo do kilku dokumentów). Dopasowanie może też nastąpić **automatycznie**, gdy pole **„Odnośnik wewnętrzny”** płatności zawiera numer dokumentu.
+2. Dopasuj płatność do dokumentu (albo do kilku dokumentów). Dopasowanie może też nastąpić **automatycznie**, gdy pole **„Notatka”** lub **„Odnośnik wewnętrzny”** płatności zawiera numer dokumentu.
 3. Po dopasowaniu pozostała kwota dokumentu (**„Pozostało” (Left)**) maleje; gdy osiągnie zero, dokument otrzymuje status **„Opłacono”**.
 
 Jeśli płatność jest dopasowana do kilku dokumentów, pozostała kwota maleje dla każdego dokumentu o odpowiednią kwotę.
