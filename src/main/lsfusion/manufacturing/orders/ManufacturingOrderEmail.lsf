@@ -11,21 +11,21 @@ subject (ManufacturingOrder o) += CONCAT ' ', '(' + nameStatus(o) + ')', numberD
 info = ABSTRACT VALUE HTMLTEXT (ManufacturingOrder);
 info (ManufacturingOrder o) +=
     '<ul style="color:#959595">' + (CONCAT '',
-        '<li>' + 'Type' + ' : ' + nameType(o) + '</li>',
-        '<li>' + 'Company' + ' : ' + nameCompany(o) + '</li>',
-        '<li>' + 'Responsible' + ' : ' + nameResponsible(o) + '</li>',
-        '<li>' + 'Materials location' + ' : ' + nameMaterialsLocation(o) + '</li>',
+        '<li>' + 'Type' + ' : ' + escapeXMLValue(nameType(o)) + '</li>',
+        '<li>' + 'Company' + ' : ' + escapeXMLValue(nameCompany(o)) + '</li>',
+        '<li>' + 'Responsible' + ' : ' + escapeXMLValue(nameResponsible(o)) + '</li>',
+        '<li>' + 'Materials location' + ' : ' + escapeXMLValue(nameMaterialsLocation(o)) + '</li>',
         '<li>' + 'Bill of Materials' + ' : ' + descriptionBom(o) + '</li>'
     ) + '</ul>';
 
 body = ABSTRACT VALUE HTMLTEXT (ManufacturingOrder);
 body(ManufacturingOrder o) += HTMLTEXT (CONCAT '',
-    '<h1><a href="' + contextUrl('/exec/Manufacturing.showManufacturingOrder?id=' + o) + '">' + subject(o) + '</a></h1>',
+    '<h1><a href="' + contextUrl('/exec/Manufacturing.showManufacturingOrder?id=' + o) + '">' + escapeXMLValue(subject(o)) + '</a></h1>',
     info(o),
     '<table>' + (GROUP CONCAT ('<tr style="border: 1px solid #C4C4C4">' + (CONCAT '',
-        '<td>' + nameItem(FinishedLine fl) + '</td>',
+        '<td>' + escapeXMLValue(nameItem(FinishedLine fl)) + '</td>',
         '<td>' + toProduce(fl) + '</td>',
-        '<td>' + nameUom(fl) + '</td>'
+        '<td>' + escapeXMLValue(nameUom(fl)) + '</td>'
         ) + '</tr>') IF manufacturingOrder(fl) = o, '' ORDER fl) + '</table>'
     );
 
