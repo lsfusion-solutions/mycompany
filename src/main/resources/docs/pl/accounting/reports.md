@@ -12,7 +12,7 @@ Księga główna to główny ekran roboczy księgowości. W nagłówku można us
 
 - **Przedział dat**
 - **Firmę**
-- **Datę blokady zmian**
+- **Datę blokady**
 
 Dostępne akcje:
 
@@ -37,7 +37,7 @@ Praktyczny scenariusz:
 2. W razie potrzeby wygeneruj brakujące zapisy.
 3. Sprawdź salda na kontach.
 4. Rozbij kwoty do poziomu linii zapisów i dokumentów źródłowych.
-5. Po weryfikacji i zamknięciu okresu ustaw datę blokady zmian.
+5. Po weryfikacji i zamknięciu okresu ustaw jako datę blokady pierwszy dzień następnego okresu: 1 grudnia zamyka wszystko do 30 listopada włącznie.
 
 ## Bilans
 

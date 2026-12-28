@@ -148,7 +148,7 @@ Wskazówka: jeśli zmiany dotyczą konkretnego towaru lub lokalizacji, wskaż je
 
 ## Integracja z księgowością
 
-Jeżeli używany jest moduł Księgowość, zakończenie dokumentu magazynowego ([przyjęcia](receipts.md), [wydania](shipments.md), [odpadu](scrap.md), [korekty zapasów](adjustments.md)) tworzy także odpowiednie **zapisy księgowe** w księdze głównej, używając opisanych powyżej kwot kosztowych (pod warunkiem skonfigurowania kont). Użytkownicy nie pracują z tymi zapisami bezpośrednio z sekcji Magazynowanie.
+Jeżeli używany jest moduł Księgowość, **zapisy księgowe** dokumentu magazynowego ([przyjęcia](receipts.md), [wydania](shipments.md), [odpadu](scrap.md), [korekty zapasów](adjustments.md)) powstają na podstawie opisanych powyżej kwot kosztowych (pod warunkiem ustawienia dziennika i kont w typie dokumentu). Zakończenie dokumentu ich nie tworzy: użyj akcji **Wygeneruj** na zakładce **Zapisy księgowe** dokumentu albo akcji **Generuj zapisy księgowe** w Księdze głównej, która tworzy brakujące zapisy dla wybranej firmy i okresu (zobacz [księgowanie z dokumentów źródłowych](../accounting/source-documents.md)). Zapis zachowuje kwoty, z którymi został wygenerowany; po przeliczeniu kosztów użyj akcji **Wygeneruj ponownie**.
 
 ## Typowe pytania
 

@@ -37,7 +37,7 @@ Lista pokazuje między innymi:
 - **Opłacono** — kwotę już pokrytą dopasowanymi płatnościami;
 - **Notatkę**.
 
-Lista ma także gotowe grupy filtrów **Nieopłacone** / **Opłacone** / **Częściowo opłacone**, aby szybko wyszukiwać dokumenty według stanu rozliczenia.
+Lista ma także gotowe grupy filtrów **Nieopłacone** / **Opłacone** / **Częściowo opłacone**, aby szybko wyszukiwać dokumenty według stanu rozliczenia; wszystkie trzy pokazują tylko zatwierdzone dokumenty, bez dokumentów w statusach Projekt i Anulowano.
 
 ## Karta faktury zakupu
 

@@ -60,7 +60,7 @@ Poniżej znajdują się typowe „łańcuchy” między modułami. W konkretnej 
 ### Księgowość i zamknięcie okresu
 
 1. **Magazynowanie**, **Fakturowanie** i **Kadry** - dokumenty źródłowe, z których tworzone są zapisy księgowe.
-2. **Księgowość** - zapisy księgowe, kontrola księgowania, data blokady zmian i środki trwałe.
+2. **Księgowość** - zapisy księgowe, kontrola księgowania, data blokady i środki trwałe.
 3. **Księgowość** - Księga główna, Bilans, Rachunek zysków i strat oraz Rachunek przepływów pieniężnych.
 
 ### Transport i koszty
@@ -112,7 +112,7 @@ Start dokumentacji: [accounting/accounting.md](accounting/accounting.md)
 - skonfigurować plan kont, dzienniki i klasyfikację przepływów pieniężnych;
 - przypisać dzienniki oraz konta debetu/kredytu na typach dokumentów;
 - generować i weryfikować zapisy księgowe z dokumentów operacyjnych;
-- tworzyć ręczne zapisy i zamykać okres datą blokady zmian;
+- tworzyć ręczne zapisy i zamykać okres datą blokady;
 - prowadzić środki trwałe i amortyzację;
 - drukować Bilans, Rachunek zysków i strat oraz Rachunek przepływów pieniężnych.
 

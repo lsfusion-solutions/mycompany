@@ -49,9 +49,9 @@ Słownik, który grupuje zapisy księgowe. Typy dokumentów są powiązane z dzi
 
 Dokument księgowy z nagłówkiem oraz liniami debetu i kredytu.
 
-#### Data blokady zmian
+#### Data blokady
 
-Data kontrolna, po której nie można zmieniać zapisów księgowych ani ich linii.
+Data kontrolna. Blokada obejmuje zapisy księgowe z dni wcześniejszych oraz ich linie; sam dzień blokady pozostaje otwarty.
 
 #### Pozycja przepływu pieniężnego
 

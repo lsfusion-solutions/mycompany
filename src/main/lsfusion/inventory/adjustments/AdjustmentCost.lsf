@@ -67,4 +67,5 @@ edit(AdjustmentInCostLedger l) + { edit(line(l)); }
 costAmount (InvAdjustment i) = amount(adjustmentLedger(i));
 costAmountIn (InvAdjustment i) = amount(adjustmentInLedger(i));
 
-costAmount (Adjustment a) = GROUP SUM costAmount(InvAdjustment i) (+) costAmountIn(i) IF adjustment(i) = a;
+// what the adjustment writes off: a surplus with a unit cost comes in, so it is taken away
+costAmount (Adjustment a) = GROUP SUM costAmount(InvAdjustment i) (-) costAmountIn(i) IF adjustment(i) = a;

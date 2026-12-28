@@ -90,7 +90,7 @@ Practical tip: if the shipment is created automatically from the invoice, first 
 
 An invoice can be linked to [incoming payments](incoming-payments.md). [Debt](debt-and-calendar.md) is calculated based on matched payments.
 
-The card carries a **Payments matching** block with **Matched** and **Available** sub-lists; double-click an available payment (or use **"Match"**) to net it against the invoice. If the payment amount is less than the invoice amount, it is a **partial payment**, and debt remains until full settlement; once fully covered, the invoice moves to **Paid** automatically. The invoices list shows a **Paid** column and **Not paid** / **Paid** / **Partially paid** filters.
+The card carries a **Payments matching** block with **Matched** and **Available** sub-lists; double-click an available payment (or use **"Match"**) to net it against the invoice. If the payment amount is less than the invoice amount, it is a **partial payment**, and debt remains until full settlement; once fully covered, the invoice moves to **Paid** automatically. The invoices list shows a **Paid** column and **Not paid** / **Paid** / **Partially paid** filters; the filters list only confirmed invoices, without drafts and canceled ones.
 
 ### Quick payment from an invoice
 

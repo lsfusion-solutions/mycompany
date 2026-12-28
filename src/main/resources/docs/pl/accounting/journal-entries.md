@@ -39,7 +39,7 @@ Dostępne akcje:
 
 - Zaksięgowany zapis musi być zbilansowany: suma debetu musi być równa sumie kredytu.
 - Jeśli w ustawieniach włączono **Tylko do odczytu dla zaksięgowanych zapisów**, zaksięgowanych zapisów nie można edytować do czasu odksięgowania.
-- Zapisów z datą blokady zmian i wcześniejszych nie można zmieniać.
+- Zapisów z datą wcześniejszą niż data blokady nie można zmieniać; sam dzień blokady pozostaje otwarty.
 
 ## Pliki i komentarze
 
@@ -58,4 +58,4 @@ Zakładki te są przydatne, gdy trzeba przechowywać dokumenty potwierdzające l
 4. Sprawdź, czy sumy są zbilansowane.
 5. Kliknij **Zaksięguj**.
 
-Jeśli później potrzebna będzie korekta, użyj **Odksięguj**, wprowadź zmiany i ponownie **Zaksięguj** zapis, o ile nie jest on zablokowany datą blokady zmian.
+Jeśli później potrzebna będzie korekta, użyj **Odksięguj**, wprowadź zmiany i ponownie **Zaksięguj** zapis, o ile nie jest on zablokowany datą blokady.

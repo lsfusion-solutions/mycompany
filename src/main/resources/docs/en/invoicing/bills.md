@@ -35,7 +35,7 @@ The list shows, among others:
 - **Paid** — the amount already covered by matched payments;
 - **Note**.
 
-The list also has ready-made filter groups **Not paid** / **Paid** / **Partially paid** for quickly finding documents by settlement state.
+The list also has ready-made filter groups **Not paid** / **Paid** / **Partially paid** for quickly finding documents by settlement state; all three list only confirmed documents, without drafts and canceled ones.
 
 ![Bill list](images/bills-list.webp)
 

@@ -39,7 +39,7 @@ Available actions:
 
 - A posted journal entry must be balanced: total debit must equal total credit.
 - If **Readonly posted journal entries** is enabled in settings, posted entries cannot be edited until unposted.
-- Entries on or before the **Lock date** cannot be changed.
+- Entries dated before the **Lock date** cannot be changed; the lock date itself stays open.
 
 ## Files and comments
 

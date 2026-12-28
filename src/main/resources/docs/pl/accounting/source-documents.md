@@ -37,7 +37,7 @@ Zakładka pokazuje:
 - nagłówek powiązanego zapisu: flaga zaksięgowania, firma, dziennik, numer, data, opis;
 - linie zapisu z kontem, debetem i kredytem.
 
-`Wygeneruj ponownie` jest niedostępne, jeśli powiązany zapis jest zablokowany datą blokady zmian.
+`Wygeneruj ponownie` jest niedostępne, jeśli powiązany zapis jest zablokowany datą blokady.
 
 ## Jak działa generowanie
 

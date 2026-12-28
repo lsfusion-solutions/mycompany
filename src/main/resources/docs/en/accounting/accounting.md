@@ -51,7 +51,7 @@ A posting document with header fields and debit/credit lines.
 
 #### Lock date
 
-A control date after which journal entries and their lines cannot be changed.
+A control date: journal entries dated before it, and their lines, cannot be changed; the date itself stays open.
 
 #### Cash Flow Item
 

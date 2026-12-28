@@ -61,23 +61,24 @@ readonly(JournalEntry j) += WHEN posted(j) AND readonlyPostedJournalEntries() TH
 // Locking
 lockDate 'Lock date' = DATA DATE () PREREAD;
 
-unlockedJournalEntryDate (DATE d) = NOT lockDate() OR d > lockDate();
+// the lock date is the first open day: everything before it is closed
+locked (DATE d) = d < lockDate();
 
 locked = ABSTRACT CASE BOOLEAN (JournalEntry);
 locked (JournalEntryLine l) = locked(journalEntry(l));
 
-locked (JournalEntry j) += WHEN date(j) < lockDate() THEN TRUE;
+locked (JournalEntry j) += WHEN locked(date(j)) THEN TRUE;
 readonly(JournalEntry j) += WHEN locked(j) THEN TRUE;
 
 CONSTRAINT (SET(JournalEntry j IS JournalEntry) OR DROPPED(j IS JournalEntry) OR CHANGED(company(j)) OR
     CHANGED(date(j)) OR CHANGED(posted(j)))
     AND (locked(j) OR PREV(locked(j)))
-    MESSAGE 'It is forbidden to change journal entries on or before the lock date';
+    MESSAGE 'It is forbidden to change journal entries before the lock date';
 
 CONSTRAINT (SET(JournalEntryLine l IS JournalEntryLine) OR DROPPED(l IS JournalEntryLine) OR CHANGED(journalEntry(l)) OR
     CHANGED(account(l)) OR CHANGED(debit(l)) OR CHANGED(credit(l)))
     AND (locked(l) OR PREV(locked(l)))
-    MESSAGE 'It is forbidden to change journal entry lines on or before the lock date';
+    MESSAGE 'It is forbidden to change journal entry lines before the lock date';
 
 // Totals
 debit 'Debit' (JournalEntry j) = GROUP SUM debit(JournalEntryLine l) BY journalEntry(l) MATERIALIZED;

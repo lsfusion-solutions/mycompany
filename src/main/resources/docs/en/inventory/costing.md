@@ -152,7 +152,7 @@ Tip: if changes affected a specific item or location, specify them in parameters
 
 ## Accounting integration
 
-If the Accounting module is used, completing an inventory document ([receipt](receipts.md), [shipment](shipments.md), [scrap](scrap.md), [adjustment](adjustments.md)) also creates the corresponding **journal entries** in the general ledger using the cost amounts described above (provided the accounts are configured). Users do not work with these entries directly from the Inventory section.
+If the Accounting module is used, the **journal entries** of an inventory document ([receipt](receipts.md), [shipment](shipments.md), [scrap](scrap.md), [adjustment](adjustments.md)) are made from the cost amounts described above (provided the journal and the accounts are set on the document type). Completing the document does not create them: use **Generate** on the **Journal entries** tab of the document, or **Generate journal entries** in the General ledger, which creates the missing entries of the selected company and period — see [Posting from source documents](../accounting/source-documents.md). An entry keeps the amounts it was generated with; after a cost recalculation use **Regenerate**.
 
 ## Typical questions
 

@@ -26,12 +26,12 @@ createJournalEntries 'Generate' (AssetDepreciation d) {
 
             NEW dl = JournalEntryLine {
                 journalEntry(dl) <- j;
-                account(dl) <- depreciationAccount(typeAsset(d));
+                account(dl) <- expenseAccount(typeAsset(d));
                 debit(dl) <- amount(d);
             }
             NEW cl = JournalEntryLine {
                 journalEntry(cl) <- j;
-                account(cl) <- expenseAccount(typeAsset(d));
+                account(cl) <- depreciationAccount(typeAsset(d));
                 credit(cl) <- amount(d);
             }
         }
@@ -71,10 +71,10 @@ generateJournalEntries 'Generate' (Asset a) {
     APPLY;
     IF canceled() THEN RETURN;
 
-    IF NOT acquisitionDate(a) < lockDate()  THEN
+    IF NOT locked(acquisitionDate(a)) THEN
         createJournalEntries(a);
     
-    FOR asset(AssetDepreciation ad) = a AND date(ad) <= currentDate() AND NOT date(ad) < lockDate() DO
+    FOR asset(AssetDepreciation ad) = a AND date(ad) <= currentDate() AND NOT locked(date(ad)) DO
         createJournalEntries(ad);
 }
 
@@ -85,9 +85,9 @@ regenerateJournalEntries 'Regenerate' (Asset a) {
     DELETE JournalEntryLine jl WHERE asset(journalEntry(jl)) = a AND NOT locked(jl);
     DELETE JournalEntry j WHERE asset(j) = a AND NOT locked(j);
 
-    IF NOT acquisitionDate(a) < lockDate()  THEN
+    IF NOT locked(acquisitionDate(a)) THEN
         createJournalEntries(a);
-    FOR asset(AssetDepreciation ad) = a AND date(ad) <= currentDate() AND NOT date(ad) < lockDate() DO
+    FOR asset(AssetDepreciation ad) = a AND date(ad) <= currentDate() AND NOT locked(date(ad)) DO
         createJournalEntries(ad);
 } CONFIRM;
 

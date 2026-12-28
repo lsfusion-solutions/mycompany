@@ -72,7 +72,7 @@ Przy generowaniu używane są dziennik i konta zdefiniowane w typie środka trwa
 - **Konto amortyzacji**
 - **Konto kosztów**
 
-Jeśli ustawiona jest data blokady zmian, generowanie pomija datę nabycia i daty amortyzacji przypadające przed tą datą.
+Jeśli ustawiona jest data blokady, generowanie pomija datę nabycia i daty amortyzacji przypadające przed tą datą.
 
 ## Lista amortyzacji środków trwałych
 

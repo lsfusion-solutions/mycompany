@@ -38,7 +38,7 @@ DESIGN options {
 agingBucket 'Aging bucket' (Debt d, DATE dt) = GROUP LAST AgingBucket b ORDER DESC days(b), b WHERE days(b) >= overdueDays(d, dt);
 
 nameAgingBucket 'Aging bucket' (Debt d, DATE dt) = OVERRIDE name(agingBucket(d, dt)), (nameOlderAgingBucket() IF dueDate(d) < dt);
-nameAgingBucket 'Aging bucket' (Debt d) = nameAgingBucket(d, currentDate());
+nameAgingBucket 'Aging bucket' (Debt d) = nameAgingBucket(d, currentDate()) IF left(d);
 
 // debts of a partner within a company as of a date: by bucket, and older than the last bound
 debt (Company c, Partner p, DATE dt, AgingBucket b) = GROUP SUM signedLeft(Debt d, dt) IF active(d) AND company(d) = c AND partner(d) = p AND agingBucket(d, dt) = b;

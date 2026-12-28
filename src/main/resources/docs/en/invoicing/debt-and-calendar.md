@@ -16,7 +16,7 @@ Points worth understanding:
 - **Overdue debt** is the part of the debt whose **Pay before** date is already in the past;
 - matching only affects the document-level **Left**/**Paid** figures; the partner total already reflects the document from the moment it is entered.
 
-The dedicated views **Partner debts** and **Contract debts** list each debt entry (type, number, date, **Pay before**, company, amount, **Left**, running **Debt**) with an **Overdue** filter, and show **Debt** plus **Overdue debt** totals per partner/contract. **Partner debts** also shows, for each entry, the **Days overdue** and the **Aging bucket** it falls into as of today (see [Debt aging](#debt-aging)).
+The dedicated views **Partner debts** and **Contract debts** list each debt entry (type, number, date, **Pay before**, company, amount, **Left**, running **Debt**) with an **Overdue** filter, and show **Debt** plus **Overdue debt** totals per partner/contract. **Partner debts** also shows, for each overdue entry that is not paid off yet, the **Days overdue** and the **Aging bucket** it falls into as of today (see [Debt aging](#debt-aging)).
 
 ## How debt is closed
 

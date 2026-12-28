@@ -143,7 +143,7 @@ Jeśli typ płatności ma powiązany typ przychodzący, płatność wychodząca 
 
 ## Wyszukiwanie płatności „nierozliczonych”
 
-Lista płatności wychodzących ma filtr **„Nierozliczone”** — pomaga znaleźć płatności, które nie są jeszcze powiązane z dokumentami (wpływają one na ogólne saldo partnera, ale nie zamykają kwoty pozostałej żadnego konkretnego dokumentu). Płatności typów oznaczonych jako **Nie jest rozliczeniem z partnerem** nie są pokazywane przez ten filtr.
+Lista płatności wychodzących ma filtr **„Nierozliczone”** — pomaga znaleźć płatności, które nie są jeszcze powiązane z dokumentami (wpływają one na ogólne saldo partnera, ale nie zamykają kwoty pozostałej żadnego konkretnego dokumentu). Płatności typów oznaczonych jako **Nie jest rozliczeniem z partnerem** nie są pokazywane przez ten filtr, podobnie jak płatności w statusach **„Projekt”** i **„Anulowano”**: filtr pokazuje tylko płatności w statusach **„Do zapłaty”** i **„Wykonano”**.
 
 Znalezione płatności wygodnie jest rozliczać w formularzu dopasowania wielu płatności (zobacz sekcję „Dopasowanie wielu płatności naraz” powyżej).
 

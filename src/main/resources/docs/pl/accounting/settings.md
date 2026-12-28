@@ -18,7 +18,7 @@ Formularz **Ustawienia** zawiera:
 - numerator używany dla ręcznych [zapisów księgowych](journal-entries.md);
 - zakładki **Dzienniki** i **Typy środków trwałych**.
 
-**Data blokady zmian** jest ustawiana w nagłówku [Księgi głównej](reports.md). Służy jako twarda granica dla edycji zapisów księgowych.
+**Data blokady** jest ustawiana w nagłówku [Księgi głównej](reports.md). Służy jako twarda granica dla edycji zapisów księgowych.
 
 ## Plan kont
 

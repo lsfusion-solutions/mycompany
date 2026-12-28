@@ -37,7 +37,7 @@ Practical use:
 2. Generate missing entries if needed.
 3. Review balances by account.
 4. Drill down to journal entry lines and source documents.
-5. Set the lock date after the period is checked and closed.
+5. After the period is checked and closed, set the lock date to the first day of the next period: December 1 closes everything through November 30.
 
 ## Balance Sheet
 

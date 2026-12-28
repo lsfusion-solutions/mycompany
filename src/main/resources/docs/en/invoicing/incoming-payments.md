@@ -172,7 +172,7 @@ If the payment type has a linked outgoing type, a posted incoming payment shows 
 
 ## Finding “not matched” payments
 
-The incoming payments list has a **“Not matched”** filter — it helps quickly find payments that are not linked to documents yet and therefore do not close any specific document's remaining amount. (Such a payment still affects the partner's overall balance.) Payments of types flagged as **Not a partner settlement** are not shown by this filter.
+The incoming payments list has a **“Not matched”** filter — it helps quickly find payments that are not linked to documents yet and therefore do not close any specific document's remaining amount. (Such a payment still affects the partner's overall balance.) Payments of types flagged as **Not a partner settlement** are not shown by this filter, and neither are drafts and canceled payments: it lists only payments in status **“Done”**.
 
 The payments found are convenient to match in the mass matching form (see “Matching many payments at once” above).
 

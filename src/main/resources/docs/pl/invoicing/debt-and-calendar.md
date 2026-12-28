@@ -16,7 +16,7 @@ Warto zrozumieć:
 - **Dług przeterminowany** to ta część długu, której data **„Termin płatności”** jest już w przeszłości;
 - dopasowanie wpływa tylko na wielkości poziomu dokumentu — **„Pozostało” (Left)** / **„Opłacono”**; suma partnera odzwierciedla dokument już od momentu jego wprowadzenia.
 
-Dedykowane widoki **„Długi partnera”** oraz **„Długi kontraktowe”** wyliczają każdy wpis długu (typ, numer, data, **„Termin płatności”**, firma, kwota, **„Pozostało” (Left)**, narastający **„Dług”**) z filtrem **„Zaległe”** i pokazują sumy **„Dług”** oraz **„Dług przeterminowany”** dla każdego partnera/kontraktu. W widoku **„Długi partnera”** każdy wpis ma dodatkowo kolumny **„Dni po terminie”** i **„Przedział wiekowania”** na dziś (zobacz sekcję „Wiekowanie zadłużenia” poniżej).
+Dedykowane widoki **„Długi partnera”** oraz **„Długi kontraktowe”** wyliczają każdy wpis długu (typ, numer, data, **„Termin płatności”**, firma, kwota, **„Pozostało” (Left)**, narastający **„Dług”**) z filtrem **„Zaległe”** i pokazują sumy **„Dług”** oraz **„Dług przeterminowany”** dla każdego partnera/kontraktu. W widoku **„Długi partnera”** każdy przeterminowany i nierozliczony jeszcze wpis ma dodatkowo wartości w kolumnach **„Dni po terminie”** i **„Przedział wiekowania”** na dziś (zobacz sekcję „Wiekowanie zadłużenia” poniżej).
 
 ## Jak dług jest zamykany
 

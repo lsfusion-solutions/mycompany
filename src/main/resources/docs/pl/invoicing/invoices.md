@@ -88,7 +88,7 @@ Wskazówka praktyczna: jeśli wydanie jest tworzone automatycznie z faktury, naj
 
 Faktura może być powiązana z [płatnościami przychodzącymi](incoming-payments.md). [Dług](debt-and-calendar.md) jest obliczany na podstawie dopasowanych płatności.
 
-Karta zawiera blok **Dopasowanie płatności** z podlistami **Rozliczone** oraz **Dostępne**; dwuklik na dostępnej płatności (lub akcja **„Rozlicz”**) rozlicza ją z fakturą. Jeśli kwota płatności jest mniejsza niż kwota faktury, jest to **płatność częściowa**, a dług pozostaje do czasu pełnego rozliczenia; po pełnym pokryciu faktura automatycznie przechodzi do statusu **„Opłacono”**. Lista faktur pokazuje kolumnę **Opłacono** oraz filtry **Nieopłacone** / **Opłacone** / **Częściowo opłacone**.
+Karta zawiera blok **Dopasowanie płatności** z podlistami **Rozliczone** oraz **Dostępne**; dwuklik na dostępnej płatności (lub akcja **„Rozlicz”**) rozlicza ją z fakturą. Jeśli kwota płatności jest mniejsza niż kwota faktury, jest to **płatność częściowa**, a dług pozostaje do czasu pełnego rozliczenia; po pełnym pokryciu faktura automatycznie przechodzi do statusu **„Opłacono”**. Lista faktur pokazuje kolumnę **Opłacono** oraz filtry **Nieopłacone** / **Opłacone** / **Częściowo opłacone**; filtry pokazują tylko zatwierdzone faktury, bez faktur w statusach Projekt i Anulowano.
 
 ### Szybka płatność z faktury
 
