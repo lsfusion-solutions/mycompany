@@ -161,13 +161,16 @@ META defineDocTemplateTypeForm(doc, obj, NS)
         IF doc##Template() THEN {
             LOCAL printScript = STRING();
             printScript() <- 'PRINT '##NS + '.print'###doc + ' OBJECTS o = $1 ' + (OVERRIDE upper(id(format(doc##Template()))), '');
-            IF format(doc##Template()) != TemplateFormat.noPreview THEN
-                printScript() <- printScript() + ' TO exportFile; FOR '##NS + '.'###doc + ' d = $1 DO open(exportFile(), ' +
-                    (OVERRIDE exportFileName(doc##Template()), '\'' + (CONCAT ' ', name(doc##Template()), replace(number(o),'/','')) + '\'') 
-                    + ');';
-            ELSE
-                printScript() <- printScript() + ';';
-            EVAL ACTION printScript() PARAMS o;
+            IF format(doc##Template()) != TemplateFormat.noPreview THEN {
+                EVAL ACTION printScript() + ' TO exportFile;' PARAMS o;
+                // exportFileName is an expression over the document d, so it is evaluated; the default name is made of what users type,
+                // so it is passed as a value and must never get into the evaluated code
+                IF exportFileName(doc##Template()) THEN
+                    EVAL ACTION 'FOR '##NS + '.'###doc + ' d = $1 DO open(exportFile(), ' + exportFileName(doc##Template()) + ');' PARAMS o;
+                ELSE
+                    open(exportFile(), (CONCAT ' ', name(doc##Template()), replace(number(o),'/','')));
+            } ELSE
+                EVAL ACTION printScript() + ';' PARAMS o;
         }
              
     }
