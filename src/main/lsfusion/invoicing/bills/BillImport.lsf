@@ -1,6 +1,6 @@
 MODULE BillImport;
 
-REQUIRE BillCurrency;
+REQUIRE BillCurrency, BillContract, BillCanceled, BillUom;
 
 NAMESPACE Invoicing;
 
@@ -86,3 +86,168 @@ importBill (JSON json) {
         }
     }
 } @@api;
+
+// Excel: a row is a line of a bill, the header of the bill is repeated in every row
+
+bill (STRING idType, STRING idVendor, STRING number) = GROUP MAX Bill b BY id(type(b)), (OVERRIDE idVendor(b), ''), number(b);
+
+billExport 'Export bills' (INTERVAL[DATE] dates) {
+    LOCAL f = EXCELFILE ();
+    EXPORT XLSX HEADER FROM 'TypeID' = id(type(BillLine l)), 'Number' = number(l), 'Date' = dateTime(l),
+                            'DeliveryDate' = deliveryDateTime(bill(l)), 'DueDate' = dueDateTime(bill(l)),
+                            'Status' = basicName(status(bill(l))),
+                            'VendorID' = idVendor(bill(l)), 'VendorReference' = vendorReference(bill(l)),
+                            'ContractID' = id(contract(bill(l))), 'CompanyID' = id(company(bill(l))), 'CurrencyID' = id(currency(l)),
+                            'TaxIncluded' = taxIncluded(l), 'Note' = note(bill(l)),
+                            'ItemID' = idItem(l), 'Description' = description(l), 'Quantity' = quantity(l), 'Price' = price(l),
+                            'Amount' = untaxedAmount(l), 'Taxes' = taxes(l), 'TaxAmount' = (OVERRIDE taxAmount(l), (0.0 IF taxes(l)))
+           WHERE date(l) >= from(dates) AND date(l) <= to(dates) ORDER dateTime(l), bill(l), index(l) TO f;
+    open(f());
+}
+
+billImport 'Import bills' () {
+    LOCAL idType = STRING[20] (INTEGER);
+    LOCAL number = STRING[50] (INTEGER);
+    LOCAL dateTime = DATETIME (INTEGER);
+    LOCAL deliveryDateTime = DATETIME (INTEGER);
+    LOCAL dueDateTime = DATETIME (INTEGER);
+    LOCAL status = STRING[20] (INTEGER);
+    LOCAL idVendor = STRING[50] (INTEGER);
+    LOCAL vendorReference = STRING[30] (INTEGER);
+    LOCAL idContract = STRING[50] (INTEGER);
+    LOCAL idCompany = STRING[50] (INTEGER);
+    LOCAL idCurrency = STRING[50] (INTEGER);
+    LOCAL taxIncluded = BOOLEAN (INTEGER);
+    LOCAL note = ISTRING (INTEGER);
+    LOCAL idItem = STRING[50] (INTEGER);
+    LOCAL description = STRING (INTEGER);
+    LOCAL quantity = NUMERIC[16,3] (INTEGER);
+    LOCAL price = NUMERIC[10,2] (INTEGER);
+    LOCAL amount = NUMERIC[14,2] (INTEGER);
+    LOCAL taxes = STRING (INTEGER);
+    LOCAL taxAmount = NUMERIC[14,2] (INTEGER);
+
+    LOCAL bill = Bill (INTEGER);
+    LOCAL line = BillLine (INTEGER);
+
+    INPUT f = EXCELFILE DO {
+        NEWSESSION {
+            IMPORT XLS HEADER STRICT FROM f TO idType = TypeID, number = Number, dateTime = Date, deliveryDateTime = DeliveryDate, dueDateTime = DueDate,
+                                               status = Status, idVendor = VendorID, vendorReference = VendorReference,
+                                               idContract = ContractID, idCompany = CompanyID, idCurrency = CurrencyID,
+                                               taxIncluded = TaxIncluded, note = Note, idItem = ItemID, description = Description,
+                                               quantity = Quantity, price = Price, amount = Amount,
+                                               taxes = Taxes, taxAmount = TaxAmount;
+
+            FOR INTEGER i = (GROUP MIN INTEGER r IF (idType(r) OR number(r) OR dateTime(r) OR idItem(r) OR description(r) OR quantity(r) OR price(r) OR amount(r))
+                                                     AND NOT (idType(r) AND number(r) AND dateTime(r) AND idItem(r))) DO {
+                MESSAGE 'There is no type, number, date or item in the row' + ' ' + (i + 2) + '... Import canceled';
+                RETURN;
+            }
+            FOR [GROUP SUM 1 BY idType(INTEGER i)](num) AND NOT billType[STRING](num) DO {
+                MESSAGE 'There is no type in the database with the code' + ' ' + num + '... Import canceled';
+                RETURN;
+            }
+            FOR [GROUP SUM 1 BY status(INTEGER i)](num) AND NOT [GROUP SUM 1 BY basicName(BillStatus s)](num) DO {
+                MESSAGE 'There is no status with the code' + ' ' + num + '... Import canceled';
+                RETURN;
+            }
+            FOR [GROUP SUM 1 BY idVendor(INTEGER i)](num) AND NOT partner[STRING](num) DO {
+                MESSAGE 'There is no partner in the database with the code' + ' ' + num + '... Import canceled';
+                RETURN;
+            }
+            FOR [GROUP SUM 1 BY idContract(INTEGER i)](num) AND NOT contract[STRING](num) DO {
+                MESSAGE 'There is no contract in the database with the code' + ' ' + num + '... Import canceled';
+                RETURN;
+            }
+            FOR [GROUP SUM 1 BY idCompany(INTEGER i)](num) AND NOT (partner[STRING](num) IS Company) DO {
+                MESSAGE 'There is no company in the database with the code' + ' ' + num + '... Import canceled';
+                RETURN;
+            }
+            FOR [GROUP SUM 1 BY idCurrency(INTEGER i)](num) AND NOT currencyId(num) DO {
+                MESSAGE 'There is no currency in the database with the code' + ' ' + num + '... Import canceled';
+                RETURN;
+            }
+            FOR [GROUP SUM 1 BY idItem(INTEGER i)](num) AND NOT item[STRING](num) DO {
+                MESSAGE 'There is no item in the database with the code' + ' ' + num + '... Import canceled';
+                RETURN;
+            }
+            FOR [GROUP SUM 1 BY taxes(INTEGER i)](num) AND NOT wordCount(num, ', ') = (GROUP SUM 1 IF inTaxes(num, Tax t)) DO {
+                MESSAGE 'There is no tax in the database with the name' + ' ' + num + '... Import canceled';
+                RETURN;
+            }
+
+            // the rows with the same type, vendor and number are one bill
+            idVendor(INTEGER i) <- '' WHERE number(i) AND NOT idVendor(i);
+            FOR [GROUP SUM 1 BY idType(INTEGER i), idVendor(i), number(i)](STRING type, STRING vendor, STRING num) AND NOT bill(type, vendor, num) DO NEW b = Bill {
+                type(b) <- billType(type);
+                vendor(b) <- partner(vendor);
+                number(b) <- num;
+            }
+            bill(INTEGER i) <- bill(idType(i), idVendor(i), number(i));
+
+            // the header of a bill is taken from its first row; without a vendor in the file there is none, not the default one of the type
+            FOR INTEGER i = [GROUP MIN INTEGER r BY bill(r)](Bill b) INLINE DO {
+                vendor(b) <- NULL WHERE vendor(b) AND NOT partner(idVendor(i));
+                company(b) <- partner(idCompany(i)) WHERE idCompany(i);
+                currency(b) <- currencyId(idCurrency(i)) WHERE idCurrency(i);
+            }
+
+            // the rest is changed inside of the transaction, where the local events do not run: they would replace the taxes of the file by the default
+            // ones and look for the default price of every line on the date of its bill, which takes very long for many different dates
+            APPLY {
+                FOR INTEGER i = [GROUP MIN INTEGER r BY bill(r)](Bill b) INLINE DO {
+                    dateTime(b) <- dateTime(i);
+                    deliveryDateTime(b) <- deliveryDateTime(i);
+                    dueDateTime(b) <- OVERRIDE dueDateTime(i), sumDay(dateTime(b), days(paymentTerms(b)));
+                    canceled(b) <- TRUE WHERE status(i) = r'canceled';
+                    ready(b) <- TRUE WHERE status(b) = BillStatus.draft AND NOT status(i) = r'draft';
+                    vendorReference(b) <- vendorReference(i);
+                    contract(b) <- contract(idContract(i));
+                    taxIncluded(b) <- taxIncluded(i) WHERE NOT taxIncluded(type(b));
+                    note(b) <- note(i);
+                }
+
+                // the lines are found by the item (it stands in a bill once) and changed in place, so the receipts stay linked to them
+                line(INTEGER i) <- lastBillLine(bill(i), item(idItem(i)));
+                DELETE BillLine l WHERE [GROUP SUM 1 BY bill(INTEGER i)](bill(l)) AND NOT [GROUP SUM 1 BY line(INTEGER i)](l);
+                FOR bill(INTEGER i) AND NOT line(i) ORDER i DO NEW l = BillLine {
+                    bill(l) <- bill(i);
+                    item(l) <- item(idItem(i));
+                    line(i) <- l;
+                }
+                FOR line(INTEGER i) = BillLine l INLINE DO {
+                    description(l) <- description(i);
+                    quantity(l) <- quantity(i);
+                    price(l) <- price(i);
+                    partnerQuantity(l) <- NUMERIC[16,3](quantity(l) / ratio(item(l), partnerUom(l))) WHERE CHANGED(quantity(l));
+                    partnerPrice(l) <- NUMERIC[10,2](price(l) * ratio(item(l), partnerUom(l))) WHERE CHANGED(price(l));
+                    untaxedAmount(l) <- OVERRIDE amount(i), NUMERIC[14,2](quantity(i) * price(i));
+                    in(l, Tax t) <- inTaxes(taxes(i), t);
+                    taxAmount(Tax t, l) <- NUMERIC[14,2](OVERRIDE taxAmount(i) * (IF taxPercent(l) THEN value(t) / taxPercent(l) ELSE 1.0 / countTaxes(l)),
+                                                                  untaxedAmount(l) * value(t) / (100 (+) (value(t) IF taxIncluded(l)))) IF in(l, t);
+                }
+            }
+            IF NOT canceled() THEN MESSAGE 'Import completed';
+        }
+    }
+}
+
+EXTEND FORM migrationData
+    OBJECTS billDates = INTERVAL[DATE] PANEL NULL
+    PROPERTIES billInterval 'Date interval' = VALUE(billDates)
+    PROPERTIES billImport()
+    PROPERTIES(billDates) DISABLEIF NOT billDates IS INTERVAL[DATE] billExport
+;
+
+DESIGN migrationData {
+    commons {
+        NEW bill {
+            horizontal = TRUE;
+            caption = 'Bills';
+            MOVE PROPERTY(billImport());
+            MOVE PROPERTY(billInterval);
+            MOVE PROPERTY(billExport(billDates));
+        }
+    }
+}

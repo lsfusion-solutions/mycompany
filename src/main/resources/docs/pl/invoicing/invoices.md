@@ -108,6 +108,15 @@ System zwykle:
 
 Zobacz: [Płatności przychodzące](incoming-payments.md).
 
+## Import i eksport w Excelu
+
+Akcje **„Import faktur”** i **„Eksport faktur”** na formularzu migracji danych (**„Administracja” → „Aplikacja” → „Migracja”**) działają tak samo jak dla [faktur zakupu](bills.md#import-i-eksport-w-excelu). Różnice:
+
+- zamiast dostawcy jest [klient](../masterdata/partners.md): kolumny **CustomerID** i **CustomerReference** (kod wewnętrzny klienta);
+- linia ma jeszcze **Discount** — rabat w procentach — i **DiscountPrice** — cenę po rabacie. Jeśli cena po rabacie jest pusta, jest obliczana z rabatu; jeśli pusta jest **Amount**, kwota jest obliczana z ceny po rabacie;
+- jednostka miary nowej linii pochodzi z karty towaru;
+- jeśli typ automatycznie tworzy wydanie, importuj takie faktury jako projekty (`draft`): lokalizację dla wydania ustawia się na karcie.
+
 ## Drukowanie
 
 Predefiniowany dokument pierwotny nosi tytuł **„Faktura”**, a każdy typ faktury ma własną listę **Szablonów faktury**. W zależności od konfiguracji wydruk może dodatkowo zawierać kontrakt, lokalizację, jednostki miary partnera oraz kwoty opłacone/pozostałe. Drukowanie wymaga co najmniej jednego włączonego szablonu dla danego typu faktury; zobacz [Raporty i drukowanie](reports-and-printing.md).

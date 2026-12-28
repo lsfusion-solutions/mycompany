@@ -1,6 +1,6 @@
 MODULE Tax;
 
-REQUIRE TaxGroup;
+REQUIRE TaxGroup, Utils;
 
 NAMESPACE Invoicing;
 
@@ -8,6 +8,8 @@ CLASS Tax 'Tax';
 
 name '{Name}' = DATA ISTRING[50] (Tax) IN id CHARWIDTH 8;
 tax (STRING name) = GROUP MAX Tax t BY name(t);
+// names is the text of the taxes of a document line, see taxes in MetaTax
+inTaxes (STRING names, Tax t) = strpos(', ' + names + ', ', ', ' + name(t) + ', ') > 0 AND t = tax(name(t));
 
 value 'Value, %' = DATA NUMERIC[5,2] (Tax);
 

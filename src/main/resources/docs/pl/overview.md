@@ -12,6 +12,7 @@ Jeśli w Twojej konfiguracji brakuje niektórych pozycji menu lub akcji, jest to
 - [Administracja](administration/administration.md)
 - [Dane podstawowe](#master-data)
 - [Mapa modułów i procesy end-to-end](#module-map-and-end-to-end-processes)
+- [Rozpoczęcie pracy](#starting-to-work)
 - [Moduły](#modules)
   - [Dane podstawowe](#master-data)
   - [Księgowość](#accounting)
@@ -66,6 +67,15 @@ Poniżej znajdują się typowe „łańcuchy” między modułami. W konkretnej 
 
 1. **Transport** — pojazdy / kierowcy / serwisy / umowy.
 2. Powiązane koszty mogą być rejestrowane w **Fakturowaniu** (faktury zakupu / płatności) i/lub w module **Zakup** (zamówienia do dostawców) — jeśli są włączone i używane.
+
+## Rozpoczęcie pracy {#starting-to-work}
+
+Nową bazę wypełnia się w czterech krokach. Najpierw katalogi: pliki z następnych kroków odwołują się do nich po kodach. Akcje importu znajdują się na formularzu migracji danych, **„Administracja” → „Aplikacja” → „Migracja”**; każda wczytuje plik Excel, a akcja eksportu obok tworzy plik z wymaganymi kolumnami.
+
+1. **Katalogi** — [partnerzy](masterdata/partners.md) z kodami, [towary](masterdata/items.md), [lokalizacje](inventory/locations.md), [umowy](masterdata/contracts.md), konta bankowe i kasy, [waluty i kursy walutowe](masterdata/currencies.md).
+2. **Stany magazynowe** — akcja **„Import stanów magazynowych”**, zobacz [Import stanów początkowych](inventory/receipts.md#import-stanów-początkowych).
+3. **Salda kont** — dla każdego konta bankowego i kasy [płatność przychodząca](invoicing/incoming-payments.md) typu **„Saldo otwarcia”** z kontem firmy i kwotą, bez partnera, w statusie **„Wykonano”**.
+4. **Długi początkowe** — nieopłacone dokumenty klientów i dostawców: akcje **„Import faktur”** i **„Import faktur zakupu”**, zobacz [Import i eksport w Excelu](invoicing/bills.md#import-i-eksport-w-excelu).
 
 ## Moduły {#modules}
 

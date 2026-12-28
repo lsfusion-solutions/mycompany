@@ -12,6 +12,7 @@ If some menu items or actions are missing in your configuration, that is normal:
 - [Administration](administration/administration.md)
 - [Master Data](#master-data)
 - [Module map and end-to-end processes](#module-map-and-end-to-end-processes)
+- [Starting to work](#starting-to-work)
 - [Modules](#modules)
   - [Master Data](#master-data)
   - [Accounting](#accounting)
@@ -66,6 +67,15 @@ Below are typical “chains” between modules. In a particular organization, so
 
 1. **Transport** — vehicles / drivers / services / contracts.
 2. Related expenses can be reflected in **Invoicing** (bills / payments) and/or **Purchase** (supplier orders) — if enabled and used.
+
+## Starting to work
+
+A new database is filled in four steps. The dictionaries go first: the files of the next steps refer to them by their codes. The import actions are on the data migration form, **Administration → Application → Migration**; each of them reads an Excel file, and the export action next to it gives a file with the required columns.
+
+1. **Dictionaries** — [partners](masterdata/partners.md) with their codes, [items](masterdata/items.md), [locations](inventory/locations.md), [contracts](masterdata/contracts.md), bank and cash accounts, [currencies and exchange rates](masterdata/currencies.md).
+2. **Stock on hand** — the **Import on hand** action, see [Initial stock import](inventory/receipts.md#initial-stock-import).
+3. **Balances of the accounts** — for every bank account and cash register, an [incoming payment](invoicing/incoming-payments.md) of the type **Opening balance** with the company account and the amount, without a partner, in the status **Done**.
+4. **Opening debts** — the unpaid documents of customers and vendors: the **Import invoices** and **Import bills** actions, see [Import and export in Excel](invoicing/bills.md#import-and-export-in-excel).
 
 ## Modules
 

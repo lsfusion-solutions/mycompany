@@ -110,6 +110,15 @@ The system typically:
 
 See: [Incoming payments](incoming-payments.md).
 
+## Import and export in Excel
+
+The **Import invoices** and **Export invoices** actions on the data migration form (**Administration → Application → Migration**) work the same way as for [bills](bills.md#import-and-export-in-excel). The differences:
+
+- instead of the vendor there is the [customer](../masterdata/partners.md): the columns **CustomerID** and **CustomerReference** (the customer reference);
+- a line also has **Discount** — the discount in percent — and **DiscountPrice** — the discount price. If the discount price is empty, it is computed from the discount; if **Amount** is empty, the amount is computed from the discount price;
+- the unit of measure of a new line is taken from the item card;
+- if the type creates a shipment automatically, import such invoices as drafts (`draft`): the location for the shipment is set on the card.
+
 ## Printing
 
 The predefined primary form is titled **"Invoice"**, and each invoice type carries its own list of **Invoice templates**. Depending on the configuration, the printout can additionally include the contract, the location, partner units of measure, and the paid/remaining amounts. Printing requires at least one enabled template for the invoice type; see [Reports and printing](reports-and-printing.md).

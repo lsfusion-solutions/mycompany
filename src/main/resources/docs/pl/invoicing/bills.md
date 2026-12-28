@@ -188,6 +188,49 @@ Zobacz: [Płatności](payments.md).
 
 Zobacz także: [Dług i kalendarz płatności](debt-and-calendar.md).
 
+## Import i eksport w Excelu
+
+Faktury zakupu można wyeksportować do Excela i zaimportować z niego: aby przenieść dokumenty do innej bazy, pobrać je z innego programu albo poprawić wiele naraz. Akcje **„Import faktur zakupu”** i **„Eksport faktur zakupu”** znajdują się na formularzu migracji danych (**„Administracja” → „Aplikacja” → „Migracja”**).
+
+Do eksportu wybierz obok **„Zakres dat”**: bez niego akcja jest niedostępna. Eksportowane są linie wszystkich faktur zakupu z datą w tym przedziale, łącznie z obiema datami granicznymi, w dowolnym statusie. Faktury zakupu bez linii nie trafiają do pliku.
+
+Jeden wiersz pliku to jedna linia faktury zakupu, a pola nagłówka powtarzają się w każdym wierszu dokumentu:
+
+| Kolumna | Zawartość |
+| --- | --- |
+| **TypeID** | Kod [typu faktury zakupu](settings.md). Wymagane. |
+| **Number** | Numer. Wymagane. |
+| **Date** | Data. Wymagane. |
+| **DeliveryDate** | Data dostawy. |
+| **DueDate** | Termin płatności. Jeśli pusty, jest obliczany z warunków płatności faktury zakupu; nowa otrzymuje je od dostawcy. |
+| **Status** | `draft` — „Projekt”, `ready` — „Do zapłaty”, `done` — „Opłacono”, `canceled` — „Anulowano”. Pusta komórka oznacza „Do zapłaty”. |
+| **VendorID** | Kod [dostawcy](../masterdata/partners.md). |
+| **VendorReference** | Kod wewnętrzny dostawcy. |
+| **ContractID** | Kod [umowy](../masterdata/contracts.md). |
+| **CompanyID** | Kod firmy. Jeśli pusty, nowa faktura zakupu otrzymuje firmę domyślną, a istniejąca zachowuje swoją. |
+| **CurrencyID** | Kod [waluty](../masterdata/currencies.md). Jeśli pusty, nowa faktura zakupu otrzymuje walutę swojego typu (jeśli jej nie ma, obowiązuje waluta domyślna), a istniejąca zachowuje swoją. |
+| **TaxIncluded** | `TRUE`, jeśli cena zawiera podatki. |
+| **Note** | Notatka. |
+| **ItemID** | Kod [towaru lub usługi](../masterdata/items.md). Wymagane. |
+| **Description** | Opis linii. |
+| **Quantity**, **Price** | Ilość i cena. |
+| **Amount** | Kwota linii. Jeśli pusta, to ilość × cena. |
+| **Taxes** | Nazwy [podatków](taxes.md) rozdzielone przecinkiem i spacją. Jeśli puste, linia jest bez podatków. |
+| **TaxAmount** | Kwota podatków linii. Jeśli pusta, jest obliczana. |
+
+Import znajduje kolumny po nazwach w pierwszym wierszu: ich kolejność nie ma znaczenia, ale w pliku muszą być wszystkie. Za wzór wygodnie wziąć wyeksportowany plik.
+
+Jak działa import:
+
+- fakturę zakupu określają typ, dostawca i numer. Data nie ma znaczenia, więc numer powtórzony przez dostawcę w następnym roku oznacza tę samą fakturę zakupu. Nagłówek pochodzi z jej pierwszego wiersza;
+- nowa faktura zakupu jest tworzona, a istniejąca staje się taka jak w pliku: linie są dopasowywane po towarze (**ItemID**), więc nie powtarzaj towaru w jednej fakturze zakupu. Brakujące linie są dodawane na końcu, zbędne usuwane, a pusta komórka czyści pole, oprócz firmy i waluty. Przyjęcia i rozliczone płatności pozostają powiązane z dokumentem;
+- status z pliku otrzymuje tylko projekt, pozostałe faktury zakupu można tylko anulować (`canceled`). To, czy faktura zakupu jest opłacona, zależy jak zwykle od płatności: jeśli kwota opłaconej wzrosła, znów jest nieopłacona;
+- nieznany kod, niewypełnione wymagane pole lub naruszona kontrola (na przykład umowa innego partnera) anulują cały import. Przyczynę podaje komunikat.
+
+Import nie zmienia pól karty, których nie ma w tabeli: w nowej fakturze zakupu konta i warunki płatności są uzupełniane domyślnie, jak przy ręcznym wprowadzaniu, a lokalizacja pozostaje pusta. Przyjęcia, płatności, pliki i komentarze nie są przenoszone, więc opłacona faktura zakupu w innej bazie pozostaje nieopłacona, dopóki nie ma tam płatności. Jeśli typ automatycznie tworzy przyjęcie, importuj takie faktury jako projekty (`draft`): przyjęcie wymaga lokalizacji, więc ustaw ją na karcie i przenieś dokument do statusu **„Do zapłaty”**.
+
+Tym samym importem wczytuje się długi początkowe. Każdy nieopłacony dokument wymaga jednego wiersza: usługi (utwórz ją wcześniej, na przykład „Dług początkowy”) i kwoty pozostałej do zapłaty w kolumnie **Amount**, bez podatków. Dług wobec dostawcy to faktura zakupu, dług klienta to [faktura](invoices.md#import-i-eksport-w-excelu); faktury trafiają też do raportów sprzedaży z ich datą.
+
 ## Drukowanie
 
 Jeśli w Twojej konfiguracji są włączone wydruki, fakturę zakupu można wydrukować z karty dokumentu. Predefiniowany układ nosi tytuł **„Faktura”**, a każdy typ faktury zakupu ma własną listę **Szablonów faktury zakupu**.
