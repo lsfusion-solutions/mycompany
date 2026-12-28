@@ -186,6 +186,7 @@ billImport 'Import bills' () {
             }
             bill(INTEGER i) <- bill(idType(i), idVendor(i), number(i));
 
+            executeLocalEvents(); // sets the defaults of the type now, not at APPLY, so that the default vendor can be cleared below
             // the header of a bill is taken from its first row; without a vendor in the file there is none, not the default one of the type
             FOR INTEGER i = [GROUP MIN INTEGER r BY bill(r)](Bill b) INLINE DO {
                 vendor(b) <- NULL WHERE vendor(b) AND NOT partner(idVendor(i));

@@ -106,6 +106,7 @@ invoiceImport 'Import invoices' () {
             }
             invoice(INTEGER i) <- invoice(idType(i), idCustomer(i), number(i));
 
+            executeLocalEvents(); // sets the defaults of the type now, not at APPLY, so that the default customer can be cleared below
             // the header of an invoice is taken from its first row; without a customer in the file there is none, not the default one of the type
             FOR INTEGER i = [GROUP MIN INTEGER r BY invoice(r)](Invoice v) INLINE DO {
                 customer(v) <- NULL WHERE customer(v) AND NOT partner(idCustomer(i));
