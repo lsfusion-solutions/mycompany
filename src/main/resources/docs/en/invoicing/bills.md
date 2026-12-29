@@ -227,7 +227,7 @@ How the import works:
 - a bill is identified by its type, vendor and number. The date does not matter, so a number that the vendor repeats the next year means the same bill. The header is taken from the first of its rows;
 - a new bill is created, and an existing one becomes what the file says: the lines are matched by the item (**ItemID**), so do not repeat an item in one bill. The missing lines are added at the end, the extra ones are deleted, and an empty cell clears the field, except the company and the currency. Receipts and matched payments stay linked to the document;
 - only a draft gets the status from the file, other bills can only be canceled (`canceled`). Whether a bill is paid depends on its payments, as usual: if the amount of a paid bill has grown, it is unpaid again;
-- an unknown code, an empty required field or a violated check (for example, a contract of another partner) cancels the whole import. The message shows the reason.
+- an unknown code, an empty required field, an item repeated in one bill or a violated check (for example, a contract of another partner) cancels the whole import. The message shows the reason.
 
 The import does not touch the fields of the card that are not in the table: in a new bill the accounts and the payment terms get their defaults, as with manual entry, and the location stays empty. Receipts, payments, files and comments are not transferred, so a paid bill stays unpaid in another database until it has the payments. If the type creates a receipt automatically, import such bills as drafts (`draft`): a receipt needs a location, so set it on the card and move the document to **To pay**.
 

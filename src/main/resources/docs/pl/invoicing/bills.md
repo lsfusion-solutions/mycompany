@@ -225,7 +225,7 @@ Jak działa import:
 - fakturę zakupu określają typ, dostawca i numer. Data nie ma znaczenia, więc numer powtórzony przez dostawcę w następnym roku oznacza tę samą fakturę zakupu. Nagłówek pochodzi z jej pierwszego wiersza;
 - nowa faktura zakupu jest tworzona, a istniejąca staje się taka jak w pliku: linie są dopasowywane po towarze (**ItemID**), więc nie powtarzaj towaru w jednej fakturze zakupu. Brakujące linie są dodawane na końcu, zbędne usuwane, a pusta komórka czyści pole, oprócz firmy i waluty. Przyjęcia i rozliczone płatności pozostają powiązane z dokumentem;
 - status z pliku otrzymuje tylko projekt, pozostałe faktury zakupu można tylko anulować (`canceled`). To, czy faktura zakupu jest opłacona, zależy jak zwykle od płatności: jeśli kwota opłaconej wzrosła, znów jest nieopłacona;
-- nieznany kod, niewypełnione wymagane pole lub naruszona kontrola (na przykład umowa innego partnera) anulują cały import. Przyczynę podaje komunikat.
+- nieznany kod, niewypełnione wymagane pole, towar powtórzony w jednej fakturze zakupu lub naruszona kontrola (na przykład umowa innego partnera) anulują cały import. Przyczynę podaje komunikat.
 
 Import nie zmienia pól karty, których nie ma w tabeli: w nowej fakturze zakupu konta i warunki płatności są uzupełniane domyślnie, jak przy ręcznym wprowadzaniu, a lokalizacja pozostaje pusta. Przyjęcia, płatności, pliki i komentarze nie są przenoszone, więc opłacona faktura zakupu w innej bazie pozostaje nieopłacona, dopóki nie ma tam płatności. Jeśli typ automatycznie tworzy przyjęcie, importuj takie faktury jako projekty (`draft`): przyjęcie wymaga lokalizacji, więc ustaw ją na karcie i przenieś dokument do statusu **„Do zapłaty”**.
 

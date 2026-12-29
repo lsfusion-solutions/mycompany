@@ -99,6 +99,11 @@ invoiceImport 'Import invoices' () {
 
             // the rows with the same type, customer and number are one invoice
             idCustomer(INTEGER i) <- '' WHERE number(i) AND NOT idCustomer(i);
+            // the lines of an invoice are found by the item, so it must not be repeated there
+            FOR [GROUP SUM 1 BY idType(INTEGER i), idCustomer(i), number(i), idItem(i)](STRING type, STRING customer, STRING num, STRING item) > 1 DO {
+                MESSAGE 'Only one line for one item' + ': ' + item + ' (№' + num + ')' + '... Import canceled';
+                RETURN;
+            }
             FOR [GROUP SUM 1 BY idType(INTEGER i), idCustomer(i), number(i)](STRING type, STRING customer, STRING num) AND NOT invoice(type, customer, num) DO NEW v = Invoice {
                 type(v) <- invoiceType(type);
                 customer(v) <- partner(customer);

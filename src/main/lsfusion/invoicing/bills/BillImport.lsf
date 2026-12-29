@@ -179,6 +179,11 @@ billImport 'Import bills' () {
 
             // the rows with the same type, vendor and number are one bill
             idVendor(INTEGER i) <- '' WHERE number(i) AND NOT idVendor(i);
+            // the lines of a bill are found by the item, so it must not be repeated there
+            FOR [GROUP SUM 1 BY idType(INTEGER i), idVendor(i), number(i), idItem(i)](STRING type, STRING vendor, STRING num, STRING item) > 1 DO {
+                MESSAGE 'Only one line for one item' + ': ' + item + ' (№' + num + ')' + '... Import canceled';
+                RETURN;
+            }
             FOR [GROUP SUM 1 BY idType(INTEGER i), idVendor(i), number(i)](STRING type, STRING vendor, STRING num) AND NOT bill(type, vendor, num) DO NEW b = Bill {
                 type(b) <- billType(type);
                 vendor(b) <- partner(vendor);
