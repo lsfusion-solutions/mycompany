@@ -61,6 +61,12 @@ As a result, an entry can be generated but remain unposted if the source documen
 
 The **Generate journal entries** action in the [General ledger](reports.md) only creates missing entries for documents that already meet their required business status and belong to the selected company and period.
 
+## Documents in another currency
+
+Journal entries are kept in the default currency. The amounts of a bill, an invoice, a payment or a payslip in another currency are converted by the [exchange rate](../masterdata/currencies.md) of the document date (for a payslip, of the due date). In bills and invoices the **Total amount** and the **Tax** are converted, and the **Netto amount** is the rest of the converted total, so the entry stays balanced.
+
+The exchange difference between a document and its payment is not posted: it stays on the settlement account until a manual journal entry takes it off. An entry keeps the amounts it was generated with, so after an exchange rate is corrected use **Regenerate**.
+
 ## Services on bills
 
 The **Services** pair on the **Bill type** card posts the services of a bill that are not distributed onto the cost of goods. Without it they stay on the debit account of the **Netto amount**, since receipts take only the cost of goods off that account. Usually an expense account is debited and the debit account of the **Netto amount** is credited.
@@ -84,7 +90,7 @@ When the asset is created, the system fills:
 - **Company**
 - **Type** from the bill type
 - **Acquisition date** from the bill date
-- **Acquisition cost** from the line untaxed amount
+- **Acquisition cost** from the line untaxed amount, converted into the default currency when the bill is in another one
 - **Note** from the line description
 
 The created asset is then shown next to the bill line.

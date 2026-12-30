@@ -10,6 +10,10 @@ Otwórz **„Administracja” → „Aplikacja” → „Dane integracji”** i 
 
 Uzupełnij **klucz API** OpenAI używany dla wszystkich żądań GPT.
 
+## Url
+
+Pozostaw pole **Url** puste, aby żądania trafiały do OpenAI. Aby korzystać z innego dostawcy lub bramy z tym samym API (Responses API) — zasobu Azure OpenAI, firmowego proxy, lokalnego serwera modeli — wpisz tu adres jego API bez ukośnika na końcu, na przykład `https://api.openai.com/v1`. Żądania są wysyłane na `<Url>/responses`, a pliki, do których odwołuje się odpowiedź, są pobierane z tego samego adresu.
+
 ## Konfiguracje GPT
 
 Użyj **konfiguracji GPT**, aby zdefiniować wielokrotnie używane ustawienia żądań:

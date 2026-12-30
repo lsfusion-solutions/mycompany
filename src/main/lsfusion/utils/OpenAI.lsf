@@ -7,9 +7,10 @@ NAMESPACE OpenAI;
 customUrl r'Url' = DATA STRING () CHARWIDTH 50;
 apiKey r'API key' = DATA STRING () CHARWIDTH 60;
 
-apiUrl() = r'https://api.openai.com/v1/responses';
-
-baseApiUrl() = replace(apiUrl(), r'/responses', '');
+// the address of the API, without a slash at the end: the one of OpenAI unless another is set - of a provider or a gateway
+// that serves the same API
+baseApiUrl() = OVERRIDE customUrl(), r'https://api.openai.com/v1';
+apiUrl() = baseApiUrl() + r'/responses';
 fileContentUrl (STRING fileId) = baseApiUrl() + r'/files/' + fileId + r'/content';
 containerFileContentUrl (STRING containerId, STRING fileId) = baseApiUrl() + r'/containers/' + containerId + r'/files/' + fileId + r'/content';
 
@@ -18,7 +19,7 @@ headers (STRING header) = CASE
 ;
 
 EXTEND FORM integrationData
-    PROPERTIES() openAIApiKey = apiKey
+    PROPERTIES() openAICustomUrl = customUrl, openAIApiKey = apiKey
 ;
 
 DESIGN integrationData {
@@ -28,6 +29,7 @@ DESIGN integrationData {
             NEW openAIHeader {
                 lines = 2;
                 alignment = STRETCH;
+                MOVE PROPERTY(openAICustomUrl);
                 MOVE PROPERTY(openAIApiKey);
             }
         }

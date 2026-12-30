@@ -1,6 +1,6 @@
 MODULE PayslipJournalEntry;
 
-REQUIRE PayslipLedger, PayslipCategory, GLDocument;
+REQUIRE PayslipLedger, PayslipCategory, ExchangeRate, GLDocument;
 
 NAMESPACE Payroll;
 
@@ -14,4 +14,8 @@ active (Payslip p) = p IS Payslip;
 
 @defineGLDocumentJournalEntryForm(payslip, p);
 
-@defineGLDocumentJournalEntryProperty(payslip, netWage, 'Net wage');
+// the entries are kept in the default currency: the net wage of a payslip in another currency is converted by the rate of the
+// due date, the date of the entry
+journalNetWage (Payslip p) = NUMERIC[14,2](netWage(p) * rate1(currency(p), dueDate(p)));
+
+@defineGLDocumentJournalEntryProperty(payslip, netWage, 'Net wage', journalNetWage);

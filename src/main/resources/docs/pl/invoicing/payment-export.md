@@ -60,7 +60,7 @@ Format tekstowy, z którego polskie banki importują przelewy krajowe. Każda p�
 
 Eksportowane są tylko płatności w **PLN** między polskimi numerami rachunków (**NRB** — 26 cyfr, z prefiksem `PL` lub bez). **Kodowanie** to kodowanie oczekiwane przez bank (`Cp1250` w formacie predefiniowanym).
 
-Płatność w całości rozliczona z fakturą zakupu, której złotowa faktura KSeF z VAT ma znacznik **mechanizmu podzielonej płatności** (MPP), jest zapisywana jako przelew split payment: klasyfikacja `53` i ustrukturyzowany tytuł `/VAT/.../IDC/.../INV/...` z częścią VAT (proporcjonalną do opłaconej części), NIP dostawcy i numerem faktury. Taka płatność musi być w całości rozliczona z **dokładnie jedną** fakturą zakupu — inaczej eksport się zatrzymuje.
+Płatność w całości rozliczona z fakturą zakupu, której złotowa faktura KSeF z VAT ma znacznik **mechanizmu podzielonej płatności** (MPP), jest zapisywana jako przelew split payment: klasyfikacja `53` i ustrukturyzowany tytuł `/VAT/.../IDC/.../INV/...` z częścią VAT (proporcjonalną do opłaconej części), NIP dostawcy i **numerem KSeF** faktury w polu `/INV/`: od 1 stycznia 2027 r. komunikat przelewu MPP musi go zawierać. Numer samej faktury jest używany tylko wtedy, gdy faktura nie ma numeru KSeF. Taka płatność musi być w całości rozliczona z **dokładnie jedną** fakturą zakupu — inaczej eksport się zatrzymuje.
 
 ### 1CClientBankExchange
 
@@ -90,7 +90,7 @@ Tytuł (opis, który partner widzi w swoim wyciągu) to:
 
 Tytuł jest przycinany do tego, co przyjmuje typ pliku: 140 znaków w pain.001, cztery linie po 35 w Elixir-0, 210 w 1CClientBankExchange.
 
-Faktura zakupu otrzymana z [KSeF](ksef/ksef.md) trafia do tytułu po swoim **numerze KSeF**: od 1 stycznia 2027 r. art. 108g ustawy o VAT wymaga podawania numerów KSeF opłacanych faktur w przelewie między podatnikami VAT. Faktura MPP jest zamiast tego opłacana z ustrukturyzowanym tytułem split payment (patrz Elixir-0 wyżej).
+Faktura zakupu otrzymana z [KSeF](ksef/ksef.md) trafia do tytułu po swoim **numerze KSeF**: od 1 stycznia 2027 r. art. 108g ustawy o VAT wymaga podawania numerów KSeF opłacanych faktur w przelewie między podatnikami VAT. Faktura MPP jest zamiast tego opłacana z ustrukturyzowanym tytułem split payment, w którym numer KSeF trafia do pola `/INV/` (patrz Elixir-0 wyżej).
 
 ## Po eksporcie
 

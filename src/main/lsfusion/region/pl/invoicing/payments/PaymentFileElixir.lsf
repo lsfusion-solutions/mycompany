@@ -19,7 +19,9 @@ nrb (STRING n) = substring(n, r'^(?:PL)?([0-9]{26})$');
 
 // split payment (MPP): a bill whose PLN KSeF invoice with VAT carries P_18A is paid by its own fully matched transfer with
 // the 53 classification and the structured title /VAT/.../IDC/.../INV/...; the amounts of the title use a comma, the VAT part
-// is proportional to the paid part
+// is proportional to the paid part; /INV/ takes the KSeF number of the invoice, whose 35 characters fill the field: from
+// 1 January 2027 the MPP message has to carry it (art. 108a and 108g of the VAT act); the number of the invoice itself is left
+// for an invoice without a KSeF number
 vat (KSeF.Faktura f) = KSeF.taxAmount1(f) (+) KSeF.taxAmount2(f) (+) KSeF.taxAmount3(f);
 mpp (Bill b) = KSeF.mpp(KSeF.faktura(b)) = 1 AND KSeF.KodWaluty(KSeF.faktura(b)) = r'PLN' AND vat(KSeF.faktura(b)) > 0;
 
@@ -37,7 +39,8 @@ mppVat (OutgoingPayment p) = NUMERIC[14,2](vat(KSeF.faktura(elixirMppBill(p))) *
     (amount[Debt](elixirMppBill(p)) IF amount[Debt](elixirMppBill(p)) > 0));
 mppNip (OutgoingPayment p) = STRING[14](regexpReplace(KSeF.p1_NIP(KSeF.faktura(elixirMppBill(p))), r'\D', '', r'g'));
 mppTitle (OutgoingPayment p) = r'/VAT/' + replace(STRING(mppVat(p)), r'.', r',') + r'/IDC/' +
-    (mppNip(p) IF length(mppNip(p)) > 0) + r'/INV/' + STRING[35](KSeF.invoiceNumber(KSeF.faktura(elixirMppBill(p))));
+    (mppNip(p) IF length(mppNip(p)) > 0) + r'/INV/' +
+    STRING[35](OVERRIDE KSeF.fakturaNumber(elixirMppBill(p)), KSeF.invoiceNumber(KSeF.faktura(elixirMppBill(p))));
 
 // a text of a line: the quotes and the separators taken out, up to four lines of 35 characters
 elixirLines (TEXT s) = CONCAT '|', substr(s, 1, 35), substr(s, 36, 35) IF length(s) > 35,

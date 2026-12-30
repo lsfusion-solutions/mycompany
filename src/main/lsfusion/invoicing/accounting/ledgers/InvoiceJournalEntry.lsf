@@ -1,6 +1,6 @@
 MODULE InvoiceJournalEntry;
 
-REQUIRE InvoiceCanceled, GLDocument;
+REQUIRE InvoiceCanceled, InvoiceCurrency, GLDocument;
 
 NAMESPACE Invoicing;
 
@@ -12,6 +12,12 @@ journalDescription (Invoice i) = 'Invoice' + ' : ' + CONCAT ' / ', nameType(i), 
 
 @defineGLDocumentJournalEntryForm(invoice, i);
 
-@defineGLDocumentJournalEntryProperty(invoice, amount, 'Total amount');
-@defineGLDocumentJournalEntryProperty(invoice, nettoAmount, 'Netto amount');
-@defineGLDocumentJournalEntryProperty(invoice, taxAmount, 'Tax');
+// the entries are kept in the default currency: the total and the tax of an invoice in another currency are converted by the
+// rate of the invoice, and the netto amount is the rest of the converted total - so the entry stays balanced
+journalAmount (Invoice i) = NUMERIC[14,2](amount(i) * rate1(i));
+journalTaxAmount (Invoice i) = NUMERIC[14,2](taxAmount(i) * rate1(i));
+journalNettoAmount (Invoice i) = journalAmount(i) (-) journalTaxAmount(i);
+
+@defineGLDocumentJournalEntryProperty(invoice, amount, 'Total amount', journalAmount);
+@defineGLDocumentJournalEntryProperty(invoice, nettoAmount, 'Netto amount', journalNettoAmount);
+@defineGLDocumentJournalEntryProperty(invoice, taxAmount, 'Tax', journalTaxAmount);

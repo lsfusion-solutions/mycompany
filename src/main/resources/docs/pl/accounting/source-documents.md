@@ -61,6 +61,12 @@ W rezultacie zapis może zostać utworzony, ale pozostać niezaksięgowany, jeś
 
 Akcja **Generuj zapisy księgowe** w [Księdze głównej](reports.md) tworzy tylko brakujące zapisy dla dokumentów, które spełniają wymagany status biznesowy i należą do wybranej firmy oraz okresu.
 
+## Dokumenty w innej walucie
+
+Zapisy księgowe są prowadzone w walucie domyślnej. Kwoty faktury zakupu, faktury, płatności lub odcinka płacowego w innej walucie są przeliczane według [kursu walutowego](../masterdata/currencies.md) z daty dokumentu (dla odcinka płacowego — z terminu płatności). W fakturach zakupu i fakturach przeliczane są **Łączna suma** i **Podatek**, a **Kwota netto** to reszta przeliczonej sumy, dzięki czemu zapis pozostaje zbilansowany.
+
+Różnica kursowa między dokumentem a jego płatnością nie jest księgowana: pozostaje na koncie rozrachunków, dopóki nie zdejmie jej ręczny zapis księgowy. Zapis zachowuje kwoty, z którymi został wygenerowany, dlatego po poprawieniu kursu użyj **Wygeneruj ponownie**.
+
 ## Usługi w fakturach zakupu
 
 Para **Usługi** na karcie **typu faktury zakupu** księguje usługi z faktury zakupu, które nie zostały przydzielone do kosztu towarów. Bez niej zostają one na koncie Wn **Kwoty netto**: przyjęcia zdejmują z tego konta tylko koszt towarów. Zwykle po stronie Wn ustawia się konto kosztów, a po stronie Ma — konto Wn **Kwoty netto**.
@@ -84,7 +90,7 @@ Podczas tworzenia środka trwałego system wypełnia:
 - **Firmę**
 - **Typ** z typu faktury zakupu
 - **Datę nabycia** z daty dokumentu
-- **Koszt nabycia** z wartości netto linii
+- **Koszt nabycia** z wartości netto linii, przeliczonej na walutę domyślną, gdy faktura zakupu jest w innej walucie
 - **Notatkę** z opisu linii
 
 Utworzony środek trwały jest następnie widoczny obok linii faktury zakupu.

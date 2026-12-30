@@ -1,6 +1,6 @@
 MODULE OutgoingPaymentJournalEntry;
 
-REQUIRE OutgoingPaymentCanceled, GLDocument;
+REQUIRE OutgoingPaymentCanceled, OutgoingPaymentCurrency, GLDocument;
 
 NAMESPACE Invoicing;
 
@@ -12,4 +12,6 @@ journalDescription (OutgoingPayment p) = 'Outgoing payment' + ' : ' + CONCAT ' /
 
 @defineGLDocumentJournalEntryForm(outgoingPayment, p);
 
-@defineGLDocumentJournalEntryProperty(outgoingPayment, amount, '{Amount}');
+// the entries are kept in the default currency: a payment in another currency is posted by its amount converted by the rate
+// of the payment
+@defineGLDocumentJournalEntryProperty(outgoingPayment, amount, '{Amount}', currencyAmount);

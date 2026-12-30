@@ -60,7 +60,7 @@ The text format the Polish banks import domestic transfers from (Polish localiza
 
 Only payments in **PLN** between Polish account numbers (**NRB** — 26 digits, with or without the `PL` prefix) can be exported. **Charset** is the encoding the bank expects (`Cp1250` in the predefined format).
 
-A payment fully matched to a bill whose PLN KSeF invoice with VAT carries the **split payment** mark (MPP) is written as a split-payment transfer: the `53` classification and the structured title `/VAT/.../IDC/.../INV/...` with the VAT part (proportional to the paid part), the supplier NIP and the invoice number. Such a payment must be fully matched to **exactly one** bill — otherwise the export stops.
+A payment fully matched to a bill whose PLN KSeF invoice with VAT carries the **split payment** mark (MPP) is written as a split-payment transfer: the `53` classification and the structured title `/VAT/.../IDC/.../INV/...` with the VAT part (proportional to the paid part), the supplier NIP and the **KSeF number** of the invoice in the `/INV/` field: from 1 January 2027 the split-payment message has to carry it. The number of the invoice itself is used only when the invoice has no KSeF number. Such a payment must be fully matched to **exactly one** bill — otherwise the export stops.
 
 ### 1CClientBankExchange
 
@@ -90,7 +90,7 @@ The title (the payment purpose the partner sees in its statement) is:
 
 The title is cut to what the file type takes: 140 characters in pain.001, four lines of 35 in Elixir-0, 210 in 1CClientBankExchange.
 
-In the Polish localization, a bill received from KSeF goes into the title by its **KSeF number**: from 1 January 2027, art. 108g of the VAT act requires the KSeF numbers of the paid invoices in the transfer between VAT payers. An MPP bill is paid with the structured split-payment title instead (see Elixir-0 above).
+In the Polish localization, a bill received from KSeF goes into the title by its **KSeF number**: from 1 January 2027, art. 108g of the VAT act requires the KSeF numbers of the paid invoices in the transfer between VAT payers. An MPP bill is paid with the structured split-payment title instead, where the KSeF number goes into the `/INV/` field (see Elixir-0 above).
 
 ## After the export
 

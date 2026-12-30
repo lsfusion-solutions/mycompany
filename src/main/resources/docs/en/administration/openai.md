@@ -10,6 +10,10 @@ Open **"Administration" -> "Application" -> "Integration data"** and use the **O
 
 Fill **API key** with the OpenAI key used for all GPT requests.
 
+## Url
+
+Leave **Url** empty to send the requests to OpenAI. To use another provider or a gateway that serves the same API (the Responses API), such as an Azure OpenAI resource, a company proxy or a local model server, put the address of its API there without a slash at the end, for example `https://api.openai.com/v1`. The requests go to `<Url>/responses`, and the files a response refers to are downloaded from the same address.
+
 ## GPT configurations
 
 Use **GPT configurations** to define reusable request defaults:

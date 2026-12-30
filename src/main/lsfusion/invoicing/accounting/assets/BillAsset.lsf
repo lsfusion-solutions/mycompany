@@ -1,6 +1,6 @@
 MODULE BillAsset;
 
-REQUIRE Bill, Asset;
+REQUIRE Bill, BillCurrency, Asset;
 
 NAMESPACE Invoicing;
 
@@ -29,7 +29,8 @@ createAsset 'Create asset' (BillLine l) {
             company(na) <- company(bill(l));
             type(na) <- assetType(type(bill(l)));
             acquisitionDate(na) <- date(bill(l));
-            acquisitionCost(na) <- untaxedAmount(l);
+            // the cost of an asset is kept in the default currency: the amount of a bill in another one is converted by its rate
+            acquisitionCost(na) <- NUMERIC[14,2](untaxedAmount(l) * rate1(l));
             note(na) <- description(l);
             billLine(na) <- l;
 

@@ -1,6 +1,6 @@
 MODULE BillJournalEntry;
 
-REQUIRE BillCanceled, BillServiceCost, GLDocument;
+REQUIRE BillCanceled, BillCurrency, BillServiceCost, GLDocument;
 
 NAMESPACE Invoicing;
 
@@ -12,9 +12,15 @@ journalDescription (Bill i) = 'Bill' + ' : ' + CONCAT ' / ', nameType(i), nameVe
 
 @defineGLDocumentJournalEntryForm(bill, b);
 
-@defineGLDocumentJournalEntryProperty(bill, amount, 'Total amount');
-@defineGLDocumentJournalEntryProperty(bill, nettoAmount, 'Netto amount');
-@defineGLDocumentJournalEntryProperty(bill, taxAmount, 'Tax');
+// the entries are kept in the default currency: the total and the tax of a bill in another currency are converted by the
+// rate of the bill, and the netto amount is the rest of the converted total - so the entry stays balanced
+journalAmount (Bill b) = NUMERIC[14,2](amount(b) * rate1(b));
+journalTaxAmount (Bill b) = NUMERIC[14,2](taxAmount(b) * rate1(b));
+journalNettoAmount (Bill b) = journalAmount(b) (-) journalTaxAmount(b);
+
+@defineGLDocumentJournalEntryProperty(bill, amount, 'Total amount', journalAmount);
+@defineGLDocumentJournalEntryProperty(bill, nettoAmount, 'Netto amount', journalNettoAmount);
+@defineGLDocumentJournalEntryProperty(bill, taxAmount, 'Tax', journalTaxAmount);
 
 servicesAmountDebitAccount = DATA GLAccount (BillType);
 idNameServicesAmountDebitAccount 'Debit' (BillType t) = idName(servicesAmountDebitAccount(t));
@@ -37,16 +43,19 @@ DESIGN billType {
     }
 }
 
+// the services take their share of the converted netto amount: a bill of services alone leaves nothing on its account
+journalServicesAmount (Bill b) = NUMERIC[14,2](journalNettoAmount(b) * servicesAmount(b) / nettoAmount(b));
+
 // no receipt takes these services off the account of the netto amount; unlike the pairs above, a bill without them gets no lines
 createLines (Bill b, JournalEntry j) +{
     IF servicesAmountDebitAccount(type(b)) AND servicesAmount(b) THEN NEW dl = JournalEntryLine {
         journalEntry(dl) <- j;
         account(dl) <- servicesAmountDebitAccount(type(b));
-        debit(dl) <- servicesAmount(b);
+        debit(dl) <- journalServicesAmount(b);
     }
     IF servicesAmountCreditAccount(type(b)) AND servicesAmount(b) THEN NEW cl = JournalEntryLine {
         journalEntry(cl) <- j;
         account(cl) <- servicesAmountCreditAccount(type(b));
-        credit(cl) <- servicesAmount(b);
+        credit(cl) <- journalServicesAmount(b);
     }
 }

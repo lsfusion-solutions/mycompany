@@ -136,7 +136,9 @@ META defineGLDocumentJournalEntryForm(doc, let)
 
 END
 
-META defineGLDocumentJournalEntryProperty(doc, prop, capt)
+// a pair of accounts of an amount of the document; amountProp is the amount the lines get: the entries are kept in the default
+// currency, so a document that can be in another one passes its amount converted into the default currency
+META defineGLDocumentJournalEntryProperty(doc, prop, capt, amountProp)
     prop##DebitAccount = DATA GLAccount (###doc##Type);
     idName###prop##DebitAccount 'Debit' (###doc##Type t) = idName(prop##DebitAccount(t));
 
@@ -162,13 +164,16 @@ META defineGLDocumentJournalEntryProperty(doc, prop, capt)
         IF prop##DebitAccount(type(i)) THEN NEW dl = JournalEntryLine {
             journalEntry(dl) <- j;
             account(dl) <- prop##DebitAccount(type(i));
-            debit(dl) <- prop(i);
+            debit(dl) <- amountProp(i);
         }
         IF prop##CreditAccount(type(i)) THEN NEW dl = JournalEntryLine {
             journalEntry(dl) <- j;
             account(dl) <- prop##CreditAccount(type(i));
-            credit(dl) <- prop(i);
+            credit(dl) <- amountProp(i);
         }
     }
 END
 
+META defineGLDocumentJournalEntryProperty(doc, prop, capt)
+    @defineGLDocumentJournalEntryProperty(doc, prop, capt, prop);
+END
