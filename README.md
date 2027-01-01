@@ -14,7 +14,7 @@ Actively developed since 2019 — see the [changelog](CHANGELOG.md).
 
 ## 📦 Modules
 
-- **Sales & CRM** — lead kanban board, calls and e-mails logged on the lead, sales orders and invoices created from leads, marketing source tracking
+- **Sales & CRM** — lead kanban board, calls and emails logged on the lead, sales orders and invoices created from leads, marketing source tracking
 - **Purchasing & Inventory** — purchase orders, multi-warehouse stock, receipts, shipments and movement history
 - **Invoicing** — customer invoices, payment tracking and payment calendar
 - **Manufacturing** — production orders, BOMs with operations, work centers and work orders
